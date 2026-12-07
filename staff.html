@@ -72,6 +72,9 @@
   .cm{background:#f7f9fc;border-radius:8px;padding:8px 12px;margin:6px 0;font-size:14px}
   @media (max-width:640px){.ev-k{grid-template-columns:repeat(2,1fr)}.evrow{grid-template-columns:24px 1fr 46px 80px}.evrow .evbar,.evrow .sdv{display:none}}
   .msg{padding:10px 14px;border-radius:10px;margin-bottom:10px}.msg.bad{background:#fdecea;color:var(--err)}.msg.ok{background:#e3f5ec;color:var(--ok)}
+  .seq{flex:none;min-width:30px;height:30px;border-radius:8px;background:#fdecea;color:var(--err);display:grid;place-items:center;font-weight:700;font-size:14px;padding:0 4px}
+  .pname{display:block;color:var(--err);font-size:17px;font-weight:700}
+  .pmajor{display:block;color:var(--err);font-weight:700;font-size:14.5px}
   .row .act{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
   @media (max-width:640px){
     .wrap{padding:10px}
@@ -89,7 +92,7 @@
     .sb b{font-size:20px}
     .tools input{min-width:0;width:100%}.tools select{width:100%}
     .row{padding:10px 4px}
-    .row .nm{flex-basis:100%}
+    .row .nm{flex:1;min-width:0}
     .row .act{width:100%}
     .row .act button{flex:1;min-height:40px;font-size:14px}
     a.tel{font-size:15px}
@@ -258,12 +261,12 @@
       var wrap = el('div', 'blk ' + cls);
       var h = el('div', 'blkh'); h.appendChild(el('span', '', title)); h.appendChild(el('span', '', ppl.length + ' คน')); wrap.appendChild(h);
       if (!ppl.length) wrap.appendChild(el('p', 'upd', cls === 'not' ? '✅ มาครบแล้ว' : 'ยังไม่มีใครลงทะเบียน'));
-      var groups = {}, order = [];
+      var groups = {}, order = [], seq = 0;
       ppl.forEach(function (p) { var g = key(p); if (!groups[g]) { groups[g] = []; order.push(g); } groups[g].push(p); });
       order.sort(function (a, b) { return a.localeCompare(b, 'th', { numeric: true }); });
       order.forEach(function (g) {
         var gh = el('div', 'grp'); gh.appendChild(el('span', '', g)); gh.appendChild(el('span', 'upd', groups[g].length + ' คน')); wrap.appendChild(gh);
-        groups[g].sort(function (a, b) { return a.name.localeCompare(b.name, 'th'); }).forEach(function (p) { wrap.appendChild(personRow(cp, p, m[p.row])); });
+        groups[g].sort(function (a, b) { return a.name.localeCompare(b.name, 'th'); }).forEach(function (p) { wrap.appendChild(personRow(cp, p, m[p.row], ++seq)); });
       });
       list.appendChild(wrap);
     }
@@ -281,10 +284,12 @@
     renderList();
   }
 
-  function personRow(cp, p, r) {
+  function personRow(cp, p, r, no) {
     var row = el('div', 'row'), nm = el('div', 'nm');
-    nm.appendChild(el('b', '', p.name));
-    nm.appendChild(el('small', '', p.faculty + ' · ' + p.major + ' · ' + p.sid + (p.followers ? ' · ผู้ติดตาม ' + p.followers : '') + (!cp.vanOnly && p.van ? ' · ' + p.van : '')));
+    if (no) row.appendChild(el('span', 'seq', String(no)));
+    nm.appendChild(el('b', 'pname', p.name));
+    nm.appendChild(el('span', 'pmajor', 'สาขา' + p.major + ' · ' + p.faculty));
+    nm.appendChild(el('small', '', 'รุ่น ' + (p.cohort || '-') + (p.followers ? ' · ผู้ติดตาม ' + p.followers + ' คน' : '') + (!cp.vanOnly && p.van ? ' · ' + p.van : '')));
     row.appendChild(nm);
     var ac = el('div', 'act');
     if (p.phone) { var t = el('a', 'tel', '📞 ' + p.phone); t.href = 'tel:' + p.phone; ac.appendChild(t); }
@@ -364,7 +369,7 @@
       var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}:\d{2})$/.exec(cp.start) || [];
       d.appendChild(el('p', '', (+m[3]) + ' ' + M[+m[2] - 1] + ' · ' + m[4] + '–' + cp.end.slice(11) + ' น. · ' + cp.name));
     });
-    d.appendChild(el('p', '', 'ครั้งแรก: กรอกรหัสนักศึกษา + เบอร์โทร 4 ตัวท้าย · ครั้งต่อไป: กดปุ่มเดียว'));
+    d.appendChild(el('p', '', 'ครั้งแรก: กรอกเบอร์โทรที่ลงทะเบียนไว้ แล้วกดยืนยันชื่อ · ครั้งต่อไป: กดปุ่มเดียว'));
     try { new QRCode(qr, { text: url, width: 280, height: 280, correctLevel: QRCode.CorrectLevel.M }); }
     catch (e) { qr.appendChild(el('div', 'upd', url)); }
   }
