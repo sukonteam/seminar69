@@ -136,8 +136,18 @@
         <label class="upd"><input type="checkbox" id="auto" checked style="padding:0"> อัปเดตอัตโนมัติทุก 30 วิ</label>
         <button class="b2" id="reload">🔄 รีเฟรช</button>
         <button class="b2" id="xls">📊 Excel</button>
+        <button class="b2" id="pwBtn">🔑 เปลี่ยนรหัสผ่าน</button>
         <button class="b2" id="logout">ออก</button>
       </div>
+    </div>
+    <div id="pwArea" class="card hide" style="max-width:460px;margin:0 auto 14px">
+      <h3 style="margin:0 0 6px">🔑 เปลี่ยนรหัสผ่าน</h3>
+      <p class="upd" style="margin:0 0 8px">ช่องที่เว้นว่าง = ไม่เปลี่ยน · อย่างน้อย 6 ตัวอักษร</p>
+      <input type="password" id="pw_cur" placeholder="รหัสผ่าน admin ปัจจุบัน" autocomplete="current-password" style="width:100%;margin-bottom:8px">
+      <input type="password" id="pw_admin" placeholder="รหัสใหม่ — หลังบ้าน (admin)" autocomplete="new-password" style="width:100%;margin-bottom:8px">
+      <input type="password" id="pw_staff" placeholder="รหัสใหม่ — เจ้าหน้าที่/รายงาน" autocomplete="new-password" style="width:100%;margin-bottom:8px">
+      <div style="display:flex;gap:8px"><button class="b1" id="pwSave" style="flex:1">บันทึก</button><button class="b2" id="pwCancel">ยกเลิก</button></div>
+      <div id="pwErr" style="color:var(--err);margin-top:8px;min-height:20px"></div>
     </div>
     <div id="msg" class="msg hide"></div>
     <div class="kpis" id="kpis"></div>
@@ -160,9 +170,20 @@
   function api(p) {
     p.password = pw; p.e = E; p.action = 'staff';
     if (window.google && google.script && google.script.run) return new Promise(function (res, rej) { google.script.run.withSuccessHandler(res).withFailureHandler(rej).staffApi(p); });
-    return fetch(WEB_APP_URL, { method: 'POST', body: JSON.stringify(p) })
-      .then(function (r) { return r.json(); }, function () { throw new Error('เชื่อมต่อไม่ได้'); })
-      .then(function (r) { if (!r.ok) throw new Error(r.error || 'ทำรายการไม่สำเร็จ'); return r; });
+    return post(p);
+  }
+  function post(p) {
+    var ctl = window.AbortController ? new AbortController() : null;
+    var t = setTimeout(function () { if (ctl) ctl.abort(); }, 45000);
+    return fetch(WEB_APP_URL, { method: 'POST', body: JSON.stringify(p), signal: ctl ? ctl.signal : undefined })
+      .then(function (r) { return r.text(); }, function (e) {
+        throw new Error(e && e.name === 'AbortError' ? 'เซิร์ฟเวอร์ไม่ตอบภายใน 45 วินาที — กรุณาลองใหม่' : 'เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ — ตรวจสอบอินเทอร์เน็ต');
+      })
+      .then(function (txt) {
+        var r; try { r = JSON.parse(txt); } catch (x) { throw new Error('เซิร์ฟเวอร์ตอบกลับผิดรูปแบบ — ใน Apps Script ให้ Deploy เวอร์ชันใหม่ และกดอนุญาตสิทธิ์'); }
+        if (!r.ok) throw new Error(r.error || 'ทำรายการไม่สำเร็จ'); return r;
+      })
+      .then(function (r) { clearTimeout(t); return r; }, function (e) { clearTimeout(t); throw e; });
   }
   function load(silent) {
     if (busy) return; busy = true;
@@ -178,15 +199,33 @@
 
   // ---------- login ----------
   function login(p, silent) {
-    pw = p; $('loginBtn').disabled = true;
+    pw = p; $('loginBtn').disabled = true; $('loginErr').textContent = '';
+    $('loginBtn').textContent = '⏳ กำลังตรวจสอบ… (ครั้งแรกอาจใช้ 10–20 วินาที)';
+    busy = false;
     load(true).then(function () {
+      $('loginBtn').textContent = 'เข้าสู่ระบบ';
       ss('spw', p); $('loginArea').classList.add('hide'); $('app').classList.remove('hide');
       timer = setInterval(function () { if ($('auto').checked && !document.hidden) load(true).catch(function () {}); }, 30000);
-    }).catch(function (e) { ss('spw', null); $('loginErr').textContent = silent ? '' : e.message; $('loginBtn').disabled = false; });
+    }).catch(function (e) { ss('spw', null); $('loginErr').textContent = silent ? '' : e.message; $('loginBtn').disabled = false; $('loginBtn').textContent = 'เข้าสู่ระบบ'; });
   }
   $('loginForm').onsubmit = function (e) { e.preventDefault(); if ($('pw').value) login($('pw').value); };
   $('logout').onclick = function () { ss('spw', null); location.reload(); };
   $('reload').onclick = function () { load(); };
+  $('pwBtn').onclick = function () { ['pw_cur', 'pw_admin', 'pw_staff'].forEach(function (i) { $(i).value = ''; }); $('pw_cur').value = pw; $('pwErr').textContent = ''; $('pwArea').classList.remove('hide'); };
+  $('pwCancel').onclick = function () { $('pwArea').classList.add('hide'); };
+  $('pwSave').onclick = function () {
+    var d = { action: 'password', op: 'change', password: $('pw_cur').value, newAdmin: $('pw_admin').value.trim(), newStaff: $('pw_staff').value.trim() };
+    if (!d.newAdmin && !d.newStaff) { $('pwErr').textContent = 'กรอกรหัสใหม่อย่างน้อย 1 ช่อง'; return; }
+    $('pwSave').disabled = true; $('pwErr').textContent = '⏳ กำลังบันทึก…';
+    var run = (window.google && google.script && google.script.run)
+      ? new Promise(function (res, rej) { google.script.run.withSuccessHandler(res).withFailureHandler(rej).passwordApi(d); })
+      : post(d);
+    run.then(function () {
+      $('pwSave').disabled = false; $('pwArea').classList.add('hide');
+      if (d.newStaff) { pw = d.newStaff; ss('spw', pw); }
+      flash('✅ เปลี่ยนรหัสผ่านแล้ว', true);
+    }).catch(function (e) { $('pwSave').disabled = false; $('pwErr').textContent = e.message; });
+  };
 
   // ---------- คำนวณ ----------
   function recMap(cp) { var m = {}; D.records.forEach(function (r) { if (r.cp === cp) m[r.row] = r; }); return m; }
