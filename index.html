@@ -187,7 +187,7 @@
     <div class="card" id="evIdCard">
       <h2><span class="num">1</span>ยืนยันตัวตน</h2>
       <div id="evWho" class="hide"><div class="sub">ทำแบบประเมินในชื่อ</div><div style="font-size:18px;font-weight:700" id="evWhoName"></div>
-        <button class="lnk" id="evNotMe" type="button" style="margin:6px 0 0">ไม่ใช่ฉัน / เปลี่ยนคน</button></div>
+</div>
       <div id="evIdForm">
         <div class="grid2">
           <div><label class="t req" for="evSid">รหัสนักศึกษา</label><input type="text" id="evSid" inputmode="numeric" maxlength="20" autocomplete="off"></div>
@@ -213,7 +213,7 @@
       <div id="ciWho" class="hide">
         <div class="who" id="ciWhoName"></div>
         <button class="btn big" id="ciGo" type="button">✅ ยืนยันลงทะเบียน</button>
-        <button class="lnk" id="ciNotMe" type="button">ไม่ใช่ฉัน / เปลี่ยนคน</button>
+        <p class="hint" style="text-align:center">🔒 มือถือเครื่องนี้ใช้ลงทะเบียนได้เฉพาะคนนี้ ห้ามลงแทนผู้อื่น</p>
       </div>
       <div id="ciForm" class="hide">
         <label class="t" for="ciSid">รหัสนักศึกษา <small style="font-weight:400;color:var(--mut)">(ตามที่กรอกตอนสมัคร ไม่ทราบใส่ 000)</small></label>
@@ -221,7 +221,7 @@
         <label class="t" for="ciL4">เบอร์โทรศัพท์ 4 ตัวท้าย</label>
         <input type="text" id="ciL4" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="เช่น 5678">
         <button class="btn big" id="ciSend" type="button">✅ ลงทะเบียน</button>
-        <p class="hint" style="text-align:center">ครั้งแรกครั้งเดียว ครั้งต่อไปกดปุ่มเดียว</p>
+        <p class="hint" style="text-align:center">ครั้งแรกครั้งเดียว ครั้งต่อไปกดปุ่มเดียว<br>⚠️ 1 เครื่อง : 1 คน ใช้มือถือของตนเองเท่านั้น ห้ามลงแทนเพื่อน</p>
       </div>
       <div class="err" id="ciErr"></div>
     </div>
@@ -595,7 +595,6 @@
       (r.comments || []).forEach(function (c, i) { cm.appendChild(el('label', 't', c)); var ta = el('textarea'); ta.id = 'evc' + i; ta.maxLength = 1000; cm.appendChild(ta); });
     }).catch(function (e) { evLoading = false; $('evItems').innerHTML = ''; $('evItems').appendChild(el('div', 'err', e.message)); });
   }
-  $('evNotMe').addEventListener('click', function () { show('evWho', false); show('evIdForm', true); });
   $('evSend').addEventListener('click', function () {
     if (!EVQ) return;
     var saved = null; try { saved = JSON.parse(store(ciKey()) || 'null'); } catch (x) {}
@@ -650,7 +649,7 @@
   function ciSubmit(sid, l4) {
     $('ciErr').textContent = '';
     [$('ciGo'), $('ciSend')].forEach(function (b) { b.disabled = true; });
-    var data = { e: CFG.id, cp: CI.id, sid: sid, last4: l4 };
+    var data = { e: CFG.id, cp: CI.id, sid: sid, last4: l4, dev: devId() };
     var p = inGas
       ? new Promise(function (res, rej) { google.script.run.withSuccessHandler(res).withFailureHandler(rej).checkin(data); })
       : fetch(WEB_APP_URL, { method: 'POST', body: JSON.stringify(Object.assign({ action: 'checkin' }, data)) })
@@ -675,7 +674,11 @@
     });
   }
   $('ciGo').addEventListener('click', function () { var s = JSON.parse(store(ciKey()) || '{}'); ciSubmit(s.sid, s.last4); });
-  $('ciNotMe').addEventListener('click', function () { try { localStorage.removeItem(ciKey()); } catch (x) {} show('ciWho', false); show('ciForm', true); });
+  function devId() {
+    var k = 'dev_id', v = store(k);
+    if (!v) { v = Date.now().toString(36) + Math.random().toString(36).slice(2, 10); store(k, v); }
+    return v;
+  }
   $('ciSend').addEventListener('click', function () {
     var sid = $('ciSid').value.trim(), l4 = $('ciL4').value.replace(/\D/g, '');
     if (!sid) { $('ciErr').textContent = 'กรุณากรอกรหัสนักศึกษา'; return $('ciSid').focus(); }
