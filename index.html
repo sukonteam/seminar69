@@ -402,6 +402,7 @@
   var WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbyVBgO6JyiW8T-3afDmLqV143ANGXbub-l2ee2O4GOOsxB6S4ILwywefFyhEKzseyk/exec';
   var SITE = 'https://sukonteam.github.io/seminar69/';
 
+  var BUILTIN_CFG = {"id":"seminar69","open":true,"status":"open","badge":"กิจกรรมบังคับ","title":"แบบสำรวจการเข้าร่วมกิจกรรมสัมมนาวิชาการ","org":"มหาวิทยาลัยปทุมธานี","dateText":"19–20 ธันวาคม 2569","fees":{"student":3200,"follower":1500,"shirt":0,"maxFollowers":10},"faculties":{"นิติศาสตร์":["นิติศาสตร์"],"รัฐศาสตร์":["รัฐศาสตร์","รัฐประศาสนศาสตร์"],"บริหารธุรกิจ":["คอมพิวเตอร์","บัญชี","การจัดการ"]},"cohorts":["1/2567","2/2567","1/2568","2/2568","1/2569","2/2569"],"sections":{"travel":true,"followers":true,"shirt":true,"payment":true,"payDate":true,"slip":true},"travel":{"note":"กำหนดถึงโรงแรมเวลา 09.00 - 10.00 น.","options":[{"value":"รถตู้ที่จัดให้","label":"เดินทางโดยรถตู้ที่จัดให้","sub":"ขึ้นรถที่โรงเรียนวัดไผ่ล้อม จ.นครปฐม เวลา 06.30 น."},{"value":"เดินทางไปเอง","label":"เดินทางไปเอง","sub":""}]},"shirt":{"note":"สำหรับใส่ในวันเสาร์ที่ 19 ธันวาคม 2569","sizes":["SS","S","M","L","XL","XXL","XXXL"]},"banks":[{"group":"กลุ่ม อ.ดร.สุคนธ์ บุญมาก","title":"คณะนิติศาสตร์","bank":"ธนาคารออมสิน","no":"050-4-0160010-6","code":"gsb"},{"group":"กลุ่ม อ.ดร.สุคนธ์ บุญมาก","title":"คณะรัฐศาสตร์","bank":"ธนาคารทีทีบี (ttb)","no":"457-2-33001-9","code":"ttb"},{"group":"กลุ่ม อ.ดร.สุคนธ์ บุญมาก","title":"คณะบริหารธุรกิจ","bank":"ธนาคารกรุงเทพ","no":"637-019088-3","code":"bbl"},{"group":"กลุ่ม อ.สุวรรณา","title":"ธนาคารกรุงไทย","bank":"","no":"731-1-087716","code":"ktb"}],"activeCp":null,"checkpoints":[{"id":"van","name":"ขึ้นรถตู้ (รร.วัดไผ่ล้อม)","start":"2026-12-19T06:00","end":"2026-12-19T07:30","due":"06:30","vanOnly":true},{"id":"docs","name":"รับเอกสาร / เข้าห้องประชุม วันที่ 19","start":"2026-12-19T08:30","end":"2026-12-19T12:00","due":"10:00","vanOnly":false},{"id":"room","name":"เข้าห้องสัมมนา วันที่ 20","start":"2026-12-20T08:00","end":"2026-12-20T11:30","due":"09:00","vanOnly":false}],"evaluation":{"start":"2026-12-20T11:30","end":"2026-12-27T23:59"}};
   var CFG = null, EV = '', touched = false;
   // รหัสจาก QR ของอาจารย์ (ไม่มี = เปิดลงทะเบียนเองไม่ได้)
   var QRK = '';
@@ -437,10 +438,22 @@
       .then(function (r) { if (!r.ok) throw new Error(r.error || 'โหลดไม่สำเร็จ'); return r.event; });
   }
 
+  // เริ่มทำงานหลังสคริปต์โหลดครบ (กันตัวแปรที่ประกาศด้านล่างยังไม่พร้อม)
+  setTimeout(function () {
   getEventId(function (e) {
     EV = e;
     var key = 'evcfg2_' + (e || 'default'), cached = store(key);
     if (cached) { try { render(JSON.parse(cached)); } catch (x) { cached = null; CFG = null; } }
+    // ยังไม่เคยโหลด: แสดงทันทีจากค่าเริ่มต้นที่ฝังไว้ แล้วค่อยอัปเดตจากเซิร์ฟเวอร์ (ไม่ต้องรอ)
+    if (!CFG && (!e || e === 'seminar69')) { try { render(JSON.parse(JSON.stringify(BUILTIN_CFG))); } catch (x) { CFG = null; } }
+    // เซิร์ฟเวอร์ช้าเกิน 15 วิ และยังไม่มีอะไรแสดง → ให้กดลองใหม่
+    setTimeout(function () {
+      if (CFG) return;
+      var L = $('loading'); L.innerHTML = '';
+      L.appendChild(el('div', '', '⏳ เซิร์ฟเวอร์ตอบช้า'));
+      var b = el('button', 'btn', 'ลองใหม่'); b.type = 'button'; b.style.marginTop = '12px'; b.onclick = function () { location.reload(); };
+      L.appendChild(b);
+    }, 15000);
     api('config', { e: e }).then(function (cfg) {
       store(key, JSON.stringify(cfg));
       // มีค่าใหม่จากหลังบ้าน: วาดใหม่ถ้ายังไม่เริ่มกรอก หรือถ้ากิจกรรมถูกปิดรับ
@@ -452,6 +465,7 @@
       $('loading').appendChild(el('div', 'sub', 'กรุณาตรวจสอบอินเทอร์เน็ต แล้วรีเฟรชหน้านี้'));
     });
   });
+  }, 0);
 
   // ---------- วาดฟอร์มตามค่าตั้งค่า ----------
   // ถ้าวาดหน้าไม่สำเร็จ ให้แสดงข้อความแทนหน้าว่าง
@@ -476,7 +490,9 @@
     $('reportLink').href = SITE + 'report.html' + (cfg.id ? '?e=' + encodeURIComponent(cfg.id) : '');
 
     var cpParam = ''; try { cpParam = new URLSearchParams(location.search).get('cp') || ''; } catch (x) {}
-    var cp = QRK ? (cfg.activeCp || (cpParam && (cfg.checkpoints || []).filter(function (c) { return c.id === cpParam; })[0])) : null;
+    var nowT = new Date();
+    var localCp = (cfg.checkpoints || []).filter(function (c) { return nowT >= new Date(c.start + ':00+07:00') && nowT <= new Date(c.end + ':00+07:00'); })[0];
+    var cp = QRK ? (cfg.activeCp || localCp || (cpParam && (cfg.checkpoints || []).filter(function (c) { return c.id === cpParam; })[0])) : null;
     CPA = cp || null;
     renderHub(cfg, CPA);
     if (CPA) prepCheckin(cfg, CPA);
