@@ -142,6 +142,8 @@
   ];
   // URL ของ Web App (ต้องตรงกับใน index.html)
   var WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbyVBgO6JyiW8T-3afDmLqV143ANGXbub-l2ee2O4GOOsxB6S4ILwywefFyhEKzseyk/exec';
+  var EV = '';
+  try { EV = new URLSearchParams(location.search).get('e') || ''; } catch (e) {}
   var raw = [], view = [], sortKey = '', sortDir = 1, pw = '';
   var $ = function (id) { return document.getElementById(id); };
   function esc(s) {
@@ -173,10 +175,10 @@
   function fetchReport(password) {
     if (window.google && google.script && google.script.run) {
       return new Promise(function (res, rej) {
-        google.script.run.withSuccessHandler(res).withFailureHandler(rej).getReportData(password);
+        google.script.run.withSuccessHandler(res).withFailureHandler(rej).getReportData(password, EV);
       });
     }
-    return fetch(WEB_APP_URL, { method: 'POST', body: JSON.stringify({ action: 'report', password: password }) })
+    return fetch(WEB_APP_URL, { method: 'POST', body: JSON.stringify({ action: 'report', password: password, e: EV }) })
       .then(function (r) { return r.json(); })
       .then(function (r) {
         if (!r || !r.ok) throw new Error((r && r.error) || 'โหลดข้อมูลไม่สำเร็จ');
@@ -275,7 +277,7 @@
     ws['!cols'] = [{ wch: 6 }].concat(COLS.map(function (c) { return { wch: c[2] === '' ? 30 : 16 }; }));
     var wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, ws, 'รายงาน');
-    XLSX.writeFile(wb, 'รายงานผู้เข้าร่วมสัมมนา_' + new Date().toISOString().slice(0, 10) + '.xlsx');
+    XLSX.writeFile(wb, 'รายงาน_' + (EV || 'seminar69') + '_' + new Date().toISOString().slice(0, 10) + '.xlsx');
   }
 
   $('loginForm').addEventListener('submit', function (e) {

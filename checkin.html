@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<title>ลงทะเบียนเข้าร่วม</title>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{--c:#1a56a0;--c2:#2f7bd8;--soft:#eaf2fd;--bg:#f3f6fb;--bd:#dbe3ee;--tx:#1d2733;--mut:#66758a;--ok:#0f7b4b;--warn:#b26a00;--err:#c0392b}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);font-family:'Sarabun','Noto Sans Thai',system-ui,sans-serif;color:var(--tx);line-height:1.6;-webkit-text-size-adjust:100%}
+  .wrap{max-width:480px;margin:0 auto;padding:16px}
+  .hero{background:linear-gradient(135deg,var(--c),var(--c2));color:#fff;border-radius:14px;padding:20px;margin-bottom:14px}
+  .hero small{opacity:.85;font-size:13px}
+  .hero h1{font-size:19px;margin:4px 0 0;line-height:1.35}
+  .card{background:#fff;border:1px solid var(--bd);border-radius:14px;padding:20px;margin-bottom:14px}
+  .cp{font-size:20px;font-weight:700;margin:0 0 4px}
+  .when{color:var(--mut);font-size:14px}
+  .badge{display:inline-block;padding:2px 12px;border-radius:99px;font-size:13px;font-weight:700;margin-top:8px}
+  .b-open{background:#e3f5ec;color:var(--ok)}.b-closed{background:#fdecea;color:var(--err)}
+  label{display:block;font-weight:600;margin:14px 0 6px}
+  input{width:100%;padding:14px;font:inherit;font-size:18px;border:1.5px solid var(--bd);border-radius:10px;letter-spacing:.5px}
+  input:focus{outline:none;border-color:var(--c2);box-shadow:0 0 0 3px rgba(47,123,216,.15)}
+  .btn{width:100%;margin-top:18px;background:linear-gradient(135deg,var(--c),var(--c2));color:#fff;border:0;border-radius:12px;padding:16px;font:inherit;font-size:18px;font-weight:700;cursor:pointer}
+  .btn:disabled{opacity:.6}
+  .link{background:none;border:0;color:var(--mut);text-decoration:underline;font:inherit;font-size:14px;cursor:pointer;margin-top:12px;display:block;width:100%}
+  .err{color:var(--err);text-align:center;min-height:22px;margin-top:10px}
+  .res{text-align:center;padding:30px 20px}
+  .ic{width:96px;height:96px;border-radius:50%;display:grid;place-items:center;font-size:52px;margin:0 auto 14px}
+  .ok .ic{background:#e3f5ec;color:var(--ok)}.warn .ic{background:#fff3de;color:var(--warn)}.bad .ic{background:#fdecea;color:var(--err)}
+  .res h2{margin:0 0 4px;font-size:24px}
+  .res .nm{font-size:20px;font-weight:700;margin:10px 0 2px}
+  .res .st{display:inline-block;margin-top:10px;padding:4px 14px;border-radius:99px;font-weight:700}
+  .ok .st{background:#e3f5ec;color:var(--ok)}.warn .st{background:#fff3de;color:var(--warn)}
+  .van{margin-top:12px;font-size:22px;font-weight:700;color:var(--c)}
+  .hint{color:var(--mut);font-size:13px}
+  .hide{display:none!important}
+  .spin{width:34px;height:34px;border:3px solid var(--soft);border-top-color:var(--c);border-radius:50%;margin:20px auto;animation:sp 1s linear infinite}
+  @keyframes sp{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero"><small id="org"></small><h1 id="evTitle">ลงทะเบียนเข้าร่วม</h1></div>
+
+  <div class="card" id="cpCard"><div class="spin"></div></div>
+
+  <div class="card hide" id="formCard">
+    <div id="who" class="hide" style="text-align:center">
+      <div class="hint">ลงทะเบียนในชื่อ</div>
+      <div style="font-size:20px;font-weight:700" id="whoName"></div>
+      <button class="btn" id="goBtn" type="button">ยืนยันลงทะเบียน</button>
+      <button class="link" id="notMe" type="button">ไม่ใช่ฉัน / เปลี่ยนผู้ลงทะเบียน</button>
+    </div>
+    <form id="idForm" class="hide" novalidate>
+      <div class="hint">ยืนยันตัวตนครั้งแรกครั้งเดียว ครั้งต่อไปเครื่องนี้จะจำไว้ให้</div>
+      <label for="sid">รหัสนักศึกษา <span class="hint">(ไม่ทราบใส่ 000 ตามที่กรอกตอนสมัคร)</span></label>
+      <input id="sid" inputmode="numeric" maxlength="20" autocomplete="off">
+      <label for="last4">เบอร์โทรศัพท์ 4 ตัวท้าย</label>
+      <input id="last4" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="เช่น 5678">
+      <button class="btn" id="sendBtn">ลงทะเบียน</button>
+    </form>
+    <div class="err" id="err"></div>
+  </div>
+
+  <div class="card res hide" id="resCard"></div>
+</div>
+
+<script>
+  var WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbyVBgO6JyiW8T-3afDmLqV143ANGXbub-l2ee2O4GOOsxB6S4ILwywefFyhEKzseyk/exec';
+  var $ = function (id) { return document.getElementById(id); };
+  var inGas = !!(window.google && google.script && google.script.run);
+  var E = '', CP = '', INFO = null;
+  function el(t, c, x) { var e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }
+  function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return null; } }
+  function idKey() { return 'ci_' + (E || 'default'); }
+
+  function call(action, data) {
+    if (inGas) {
+      return new Promise(function (res, rej) {
+        var r = google.script.run.withSuccessHandler(res).withFailureHandler(rej);
+        if (action === 'cpinfo') r.checkpointInfo(data.e, data.cp); else r.checkin(data);
+      });
+    }
+    data.action = action;
+    return fetch(WEB_APP_URL, { method: 'POST', body: JSON.stringify(data) })
+      .then(function (r) { return r.json(); }, function () { throw new Error('เชื่อมต่อไม่ได้ กรุณาตรวจสอบอินเทอร์เน็ต'); })
+      .then(function (r) { if (!r.ok) throw new Error(r.error || 'เกิดข้อผิดพลาด'); return r; });
+  }
+  function params(cb) {
+    if (inGas && google.script.url) return google.script.url.getLocation(function (l) { cb(l.parameter || {}); });
+    var q = new URLSearchParams(location.search); cb({ e: q.get('e') || '', cp: q.get('cp') || '' });
+  }
+  function fmt(s) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}:\d{2})$/.exec(s || '');
+    var M = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+    return m ? (+m[3]) + ' ' + M[+m[2] - 1] + ' ' + m[4] : s;
+  }
+
+  params(function (p) {
+    E = p.e || ''; CP = p.cp || '';
+    if (!CP) return fatal('QR ไม่ถูกต้อง กรุณาสแกนป้าย QR ที่จุดลงทะเบียน');
+    call('cpinfo', { e: E, cp: CP }).then(function (r) {
+      INFO = r;
+      $('evTitle').textContent = r.event || 'ลงทะเบียนเข้าร่วม'; $('org').textContent = r.org || '';
+      var c = $('cpCard'); c.innerHTML = '';
+      c.appendChild(el('div', 'hint', 'จุดลงทะเบียน'));
+      c.appendChild(el('p', 'cp', r.cp.name));
+      c.appendChild(el('div', 'when', 'เปิดลงทะเบียน ' + fmt(r.cp.start) + ' – ' + r.cp.end.slice(11) + ' น.' + (r.cp.due ? ' (ตามกำหนดการ ' + r.cp.due + ' น.)' : '')));
+      var open = r.state === 'open';
+      c.appendChild(el('span', 'badge ' + (open ? 'b-open' : 'b-closed'), open ? 'เปิดลงทะเบียนอยู่' : r.state === 'before' ? 'ยังไม่เปิด' : 'ปิดแล้ว'));
+      if (!open) {
+        c.appendChild(el('p', 'hint', r.state === 'before' ? 'กรุณาสแกนอีกครั้งเมื่อถึงเวลา' : 'หากยังไม่ได้ลงทะเบียน กรุณาติดต่อเจ้าหน้าที่'));
+        return;
+      }
+      $('formCard').classList.remove('hide');
+      var saved = null; try { saved = JSON.parse(store(idKey()) || 'null'); } catch (e) {}
+      if (saved && saved.sid && saved.last4) { $('whoName').textContent = saved.name || saved.sid; $('who').classList.remove('hide'); }
+      else $('idForm').classList.remove('hide');
+    }).catch(function (e) { fatal(e.message); });
+  });
+
+  function fatal(msg) { var c = $('cpCard'); c.innerHTML = ''; c.appendChild(el('div', 'err', '⚠️ ' + msg)); }
+
+  function submit(sid, last4) {
+    $('err').textContent = '';
+    var btns = [$('goBtn'), $('sendBtn')];
+    btns.forEach(function (b) { b.disabled = true; });
+    call('checkin', { e: E, cp: CP, sid: sid, last4: last4 }).then(function (r) {
+      store(idKey(), JSON.stringify({ sid: sid, last4: last4, name: r.name }));
+      showResult(r);
+    }).catch(function (e) {
+      $('err').textContent = e.message || 'ลงทะเบียนไม่สำเร็จ';
+      btns.forEach(function (b) { b.disabled = false; });
+    });
+  }
+
+  function showResult(r) {
+    $('formCard').classList.add('hide'); $('cpCard').classList.add('hide');
+    var warn = /สาย|เพิ่ม/.test(r.status || '');
+    var c = $('resCard'); c.className = 'card res ' + (warn ? 'warn' : 'ok'); c.innerHTML = '';
+    c.appendChild(el('div', 'ic', r.already ? '✓' : warn ? '!' : '✓'));
+    c.appendChild(el('h2', '', r.already ? 'ลงทะเบียนไว้แล้ว' : 'ลงทะเบียนสำเร็จ'));
+    c.appendChild(el('div', 'hint', r.cp));
+    c.appendChild(el('div', 'nm', r.name));
+    c.appendChild(el('div', 'hint', (r.already ? 'เมื่อ ' : 'เวลา ') + r.time));
+    if (r.status) c.appendChild(el('div', 'st', r.status));
+    if (r.van) c.appendChild(el('div', 'van', '🚐 ' + r.van));
+    if (/ขึ้นเพิ่ม|มาเพิ่ม/.test(r.status || '')) c.appendChild(el('p', 'hint', 'ระบบแจ้งเจ้าหน้าที่แล้ว กรุณาแสดงหน้าจอนี้กับเจ้าหน้าที่'));
+    else c.appendChild(el('p', 'hint', 'แสดงหน้าจอนี้กับเจ้าหน้าที่ได้'));
+    window.scrollTo(0, 0);
+  }
+
+  $('goBtn').addEventListener('click', function () {
+    var s = JSON.parse(store(idKey()) || '{}'); submit(s.sid, s.last4);
+  });
+  $('notMe').addEventListener('click', function () {
+    store(idKey(), null); $('who').classList.add('hide'); $('idForm').classList.remove('hide'); $('sid').focus();
+  });
+  $('idForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var sid = $('sid').value.trim(), l4 = $('last4').value.replace(/\D/g, '');
+    if (!sid) { $('err').textContent = 'กรุณากรอกรหัสนักศึกษา'; return $('sid').focus(); }
+    if (l4.length !== 4) { $('err').textContent = 'กรุณากรอกเบอร์โทร 4 ตัวท้าย'; return $('last4').focus(); }
+    submit(sid, l4);
+  });
+</script>
+</body>
+</html>

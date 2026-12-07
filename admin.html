@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<title>หลังบ้าน - จัดการกิจกรรม</title>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{--c:#1a56a0;--c2:#2f7bd8;--soft:#eaf2fd;--bg:#f3f6fb;--bd:#dbe3ee;--tx:#1d2733;--mut:#66758a;--ok:#0f7b4b;--err:#c0392b}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);font-family:'Sarabun','Noto Sans Thai',sans-serif;color:var(--tx);font-size:15px}
+  .wrap{max-width:1180px;margin:0 auto;padding:20px}
+  .card{background:#fff;border:1px solid var(--bd);border-radius:14px;padding:18px;box-shadow:0 1px 3px rgba(20,40,80,.04)}
+  h1{font-size:21px;margin:0;color:var(--c)}
+  input,select,textarea{width:100%;padding:9px 12px;font:inherit;font-size:15px;border:1.5px solid var(--bd);border-radius:9px;background:#fff;color:var(--tx)}
+  input:focus,select:focus,textarea:focus{outline:none;border-color:var(--c2);box-shadow:0 0 0 3px rgba(47,123,216,.15)}
+  input[readonly]{background:#f3f5f8;color:var(--mut)}
+  textarea{min-height:110px;resize:vertical;font-family:inherit}
+  button{border:0;border-radius:9px;padding:9px 16px;font:inherit;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap}
+  .b1{background:linear-gradient(135deg,var(--c),var(--c2));color:#fff}
+  .b2{background:#fff;color:var(--tx);border:1.5px solid var(--bd)}
+  .bx{background:#fff;color:var(--err);border:1px solid #f1c7c2;padding:6px 10px}
+  .err{color:var(--err);font-size:14px;min-height:20px;margin-top:8px}
+  .msg{position:sticky;top:0;z-index:5;margin-bottom:10px;padding:10px 14px;border-radius:10px;font-size:14px}
+  .msg.ok{background:#e3f5ec;color:var(--ok)}.msg.bad{background:#fdecea;color:var(--err)}
+  .hide{display:none!important}
+  .login{max-width:380px;margin:12vh auto;text-align:center}
+  .top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+  .lay{display:grid;grid-template-columns:270px minmax(0,1fr);gap:14px;align-items:start}
+  .ev{padding:10px 12px;border:1px solid var(--bd);border-radius:10px;margin-bottom:8px;cursor:pointer;background:#fff}
+  .ev:hover{border-color:var(--c2)}
+  .ev.on{background:var(--soft);border-color:var(--c)}
+  .ev b{display:block}
+  .ev small{color:var(--mut);font-size:12.5px}
+  .pill{display:inline-block;font-size:12px;font-weight:700;padding:1px 9px;border-radius:99px;margin-top:4px}
+  .p-open{background:#e3f5ec;color:var(--ok)}.p-closed{background:#fdecea;color:var(--err)}.p-draft{background:#eef1f5;color:var(--mut)}
+  .tabs{display:flex;gap:4px;flex-wrap:wrap;border-bottom:1px solid var(--bd);margin:-4px 0 16px;padding-bottom:8px}
+  .tabs button{background:transparent;color:var(--mut);padding:7px 12px}
+  .tabs button.on{background:var(--soft);color:var(--c)}
+  .g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px 16px}
+  label.l{display:block;font-size:13.5px;font-weight:600;margin-bottom:4px}
+  .hint{font-size:12.5px;color:var(--mut);margin-top:3px}
+  .rows .r{display:grid;gap:8px;align-items:center;margin-bottom:8px}
+  .bankr{grid-template-columns:1.2fr 1.2fr 1.2fr 1fr 110px auto}
+  .travr{grid-template-columns:1fr 1.3fr 1.6fr auto}
+  .cpr{grid-template-columns:90px 1.6fr 1.3fr 1.3fr 90px 110px auto}
+  .cpr label{font-size:13px;display:flex;gap:4px;align-items:center}.cpr label input{width:auto}
+  .tg{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--bd);border-radius:10px;margin-bottom:8px;cursor:pointer}
+  .tg input{width:18px;height:18px}
+  .tg small{display:block;color:var(--mut);font-size:12.5px}
+  .links{display:grid;gap:8px;margin-top:6px}
+  .link{display:flex;gap:8px;align-items:center}
+  .link input{font-size:13px}
+  .actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px;padding-top:14px;border-top:1px solid var(--bd);flex-wrap:wrap}
+  h3{font-size:15px;margin:18px 0 8px}
+  @media (max-width:860px){.lay{grid-template-columns:1fr}.bankr,.travr{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div id="loginArea" class="card login">
+    <div style="font-size:40px">🛠️</div>
+    <h2 style="margin:6px 0 4px">หลังบ้าน</h2>
+    <p style="color:var(--mut);margin:0 0 12px">จัดการกิจกรรม / แบบฟอร์ม</p>
+    <form id="loginForm">
+      <input type="password" id="pw" placeholder="รหัสผ่านผู้ดูแล" autocomplete="current-password">
+      <button class="b1" style="width:100%;margin-top:10px" id="loginBtn">เข้าสู่ระบบ</button>
+    </form>
+    <div class="err" id="loginErr"></div>
+  </div>
+
+  <div id="app" class="hide">
+    <div class="top">
+      <h1>🛠️ หลังบ้าน — จัดการกิจกรรม</h1>
+      <div style="display:flex;gap:8px"><button class="b2" id="newBtn">＋ สร้างกิจกรรมใหม่</button><button class="b2" id="logoutBtn">ออกจากระบบ</button></div>
+    </div>
+    <div id="msg" class="msg hide"></div>
+
+    <div class="lay">
+      <div id="evList"></div>
+
+      <div class="card" id="editor">
+        <div class="tabs" id="tabs">
+          <button data-t="info" class="on">ข้อมูลงาน</button>
+          <button data-t="fee">ค่าใช้จ่าย</button>
+          <button data-t="bank">บัญชีธนาคาร</button>
+          <button data-t="fac">คณะ / สาขา / รุ่น</button>
+          <button data-t="sec">หัวข้อในฟอร์ม</button>
+          <button data-t="cp">จุดเช็คชื่อ</button>
+          <button data-t="link">ลิงก์</button>
+        </div>
+
+        <div data-p="info">
+          <div class="g2">
+            <div><label class="l">รหัสลิงก์ (ภาษาอังกฤษ)</label><input id="f_id" maxlength="30" placeholder="เช่น training70"><div class="hint">ใช้ในลิงก์ ?e=… เปลี่ยนไม่ได้หลังสร้าง</div></div>
+            <div><label class="l">สถานะ</label>
+              <select id="f_status"><option value="open">เปิดรับ</option><option value="closed">ปิดรับ</option><option value="draft">ฉบับร่าง (ยังไม่เปิด)</option></select></div>
+            <div><label class="l">ปิดรับอัตโนมัติวันที่</label><input type="date" id="f_closeAt"><div class="hint">ว่าง = ไม่กำหนด (ปิดหลัง 23:59 น. ของวันนั้น)</div></div>
+            <div><label class="l">ป้ายด้านบน</label><input id="f_badge" maxlength="60" placeholder="เช่น กิจกรรมบังคับ"></div>
+          </div>
+          <div style="margin-top:12px"><label class="l">ชื่อแบบฟอร์ม / กิจกรรม</label><input id="f_title" maxlength="200"></div>
+          <div class="g2" style="margin-top:12px">
+            <div><label class="l">หน่วยงาน (บรรทัดที่ 2)</label><input id="f_org" maxlength="200"></div>
+            <div><label class="l">วันที่จัด (ข้อความ)</label><input id="f_dateText" maxlength="100" placeholder="เช่น 19–20 ธันวาคม 2569"></div>
+            <div><label class="l">แท็บเก็บข้อมูลในชีต</label><input id="f_sheet" maxlength="90"><div class="hint">ตั้งได้ตอนสร้างเท่านั้น เพื่อไม่ให้ข้อมูลเดิมหลุด</div></div>
+          </div>
+        </div>
+
+        <div data-p="fee" class="hide">
+          <div class="g2">
+            <div><label class="l">ค่าลงทะเบียน (บาท/คน)</label><input type="number" min="0" id="f_student"></div>
+            <div><label class="l">ผู้ติดตาม (บาท/คน)</label><input type="number" min="0" id="f_follower"></div>
+            <div><label class="l">เสื้อ (บาท/ตัว)</label><input type="number" min="0" id="f_shirtFee"></div>
+            <div><label class="l">ผู้ติดตามสูงสุด (คน)</label><input type="number" min="1" max="50" id="f_maxF"></div>
+          </div>
+          <div class="hint" style="margin-top:10px">แก้ราคาแล้ว มีผลกับผู้กรอกใหม่เท่านั้น ข้อมูลที่บันทึกไปแล้วไม่เปลี่ยน</div>
+        </div>
+
+        <div data-p="bank" class="hide">
+          <div class="hint" style="margin-bottom:10px">รหัสธนาคาร: gsb ออมสิน · ttb ทีทีบี · bbl กรุงเทพ · ktb กรุงไทย · kbank กสิกร · scb ไทยพาณิชย์ · bay กรุงศรี · kkp เกียรตินาคินภัทร</div>
+          <div class="rows" id="bankRows"></div>
+          <button class="b2" id="addBank">＋ เพิ่มบัญชี</button>
+        </div>
+
+        <div data-p="fac" class="hide">
+          <label class="l">คณะ และ สาขา</label>
+          <textarea id="f_fac" style="min-height:140px" placeholder="คณะ: สาขา1, สาขา2"></textarea>
+          <div class="hint">1 บรรทัด = 1 คณะ เขียนแบบ <b>คณะ: สาขา1, สาขา2</b></div>
+          <label class="l" style="margin-top:14px">รุ่น / ปีการศึกษา</label>
+          <textarea id="f_cohorts" style="min-height:80px" placeholder="1/2569, 2/2569"></textarea>
+          <div class="hint">คั่นด้วย , หรือขึ้นบรรทัดใหม่</div>
+        </div>
+
+        <div data-p="sec" class="hide">
+          <label class="tg"><input type="checkbox" id="s_travel"><span>การเดินทาง<small>ตัวเลือกการเดินทาง เช่น รถตู้ / ไปเอง</small></span></label>
+          <label class="tg"><input type="checkbox" id="s_followers"><span>ผู้ติดตาม<small>ให้ระบุจำนวนผู้ติดตาม คิดค่าใช้จ่ายต่อคน</small></span></label>
+          <label class="tg"><input type="checkbox" id="s_shirt"><span>เสื้อ<small>สั่งซื้อเสื้อ + ไซส์ + ที่อยู่จัดส่ง</small></span></label>
+          <label class="tg"><input type="checkbox" id="s_payment"><span>การชำระเงิน<small>แสดงบัญชีธนาคาร + ยอดเงิน</small></span></label>
+          <label class="tg" style="margin-left:26px"><input type="checkbox" id="s_payDate"><span>วันที่วางแผนชำระเงิน (บังคับกรอก)</span></label>
+          <label class="tg" style="margin-left:26px"><input type="checkbox" id="s_slip"><span>แนบสลิปการโอน</span></label>
+
+          <h3>การเดินทาง</h3>
+          <label class="l">หมายเหตุใต้หัวข้อ</label><input id="f_travelNote" maxlength="200">
+          <div class="hint" style="margin:8px 0">ค่าที่บันทึก · ข้อความที่แสดง · รายละเอียดย่อย</div>
+          <div class="rows" id="travelRows"></div>
+          <button class="b2" id="addTravel">＋ เพิ่มตัวเลือก</button>
+
+          <h3>เสื้อ</h3>
+          <div class="g2">
+            <div><label class="l">หมายเหตุใต้หัวข้อ</label><input id="f_shirtNote" maxlength="200"></div>
+            <div><label class="l">ไซส์ (คั่นด้วย ,)</label><input id="f_sizes" placeholder="SS, S, M, L, XL"></div>
+          </div>
+        </div>
+
+        <div data-p="cp" class="hide">
+          <div class="hint" style="margin-bottom:10px">รหัสจุด (a-z) · ชื่อจุด · เปิดสแกน · ปิดสแกน · เวลาตามกำหนดการ (หลังจากนี้ = สาย) · เฉพาะผู้นั่งรถตู้</div>
+          <div class="rows" id="cpRows"></div>
+          <button class="b2" id="addCp">＋ เพิ่มจุด</button>
+          <div class="hint" style="margin-top:10px">แก้ชื่อ/เวลาได้ตลอด ถ้าเปลี่ยน "รหัสจุด" ป้าย QR เดิมจะใช้ไม่ได้ ต้องพิมพ์ใหม่</div>
+        </div>
+
+        <div data-p="link" class="hide">
+          <div class="links" id="links"></div>
+          <div class="hint" style="margin-top:10px">กิจกรรม <b>seminar69</b> ใช้ลิงก์เดิมได้ (ไม่ต้องมี ?e=)</div>
+        </div>
+
+        <div class="actions">
+          <button class="b2" id="copyBtn">⧉ คัดลอกเป็นกิจกรรมใหม่</button>
+          <button class="b2" id="previewBtn">👁 ดูฟอร์ม</button>
+          <button class="b1" id="saveBtn">💾 บันทึก</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  var WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbyVBgO6JyiW8T-3afDmLqV143ANGXbub-l2ee2O4GOOsxB6S4ILwywefFyhEKzseyk/exec';
+  var SITE = 'https://sukonteam.github.io/seminar69/';
+  var DEFAULT_ID = 'seminar69';
+  var $ = function (id) { return document.getElementById(id); };
+  var pw = '', events = [], cur = null, isNew = false;
+  var STATUS = { open: ['เปิดรับ', 'p-open'], closed: ['ปิดรับ', 'p-closed'], draft: ['ฉบับร่าง', 'p-draft'] };
+  function ss(k, v) { try { if (v === undefined) return sessionStorage.getItem(k); if (v === null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, v); } catch (e) { return null; } }
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+
+  function api(payload) {
+    payload.password = pw; payload.action = 'admin';
+    if (window.google && google.script && google.script.run) {
+      return new Promise(function (res, rej) { google.script.run.withSuccessHandler(res).withFailureHandler(rej).adminApi(payload); });
+    }
+    return fetch(WEB_APP_URL, { method: 'POST', body: JSON.stringify(payload) })
+      .then(function (r) { return r.json(); }, function () { throw new Error('เชื่อมต่อเซิร์ฟเวอร์ไม่ได้'); })
+      .then(function (r) { if (!r.ok) throw new Error(r.error || 'ทำรายการไม่สำเร็จ'); return r; });
+  }
+  function flash(text, ok) {
+    var m = $('msg'); m.textContent = text; m.className = 'msg ' + (ok ? 'ok' : 'bad');
+    clearTimeout(flash.t); flash.t = setTimeout(function () { m.classList.add('hide'); }, ok ? 3000 : 6000);
+  }
+
+  // ---------- login ----------
+  function login(p, silent) {
+    pw = p; $('loginBtn').disabled = true; $('loginBtn').textContent = 'กำลังเข้าสู่ระบบ…';
+    api({ op: 'list' }).then(function (r) {
+      ss('apw', p); events = r.events;
+      $('loginArea').classList.add('hide'); $('app').classList.remove('hide');
+      select(events[0].id);
+    }).catch(function (e) {
+      ss('apw', null);
+      $('loginErr').textContent = silent ? '' : (e.message || 'เข้าสู่ระบบไม่สำเร็จ');
+      $('loginBtn').disabled = false; $('loginBtn').textContent = 'เข้าสู่ระบบ';
+    });
+  }
+  $('loginForm').addEventListener('submit', function (e) { e.preventDefault(); if ($('pw').value) login($('pw').value); });
+  $('logoutBtn').addEventListener('click', function () { ss('apw', null); location.reload(); });
+
+  // ---------- list ----------
+  function renderList() {
+    var box = $('evList'); box.innerHTML = '';
+    events.forEach(function (ev) {
+      var d = el('div', 'ev' + (cur && !isNew && cur.id === ev.id ? ' on' : ''));
+      d.appendChild(el('b', '', ev.title || ev.id));
+      d.appendChild(el('small', '', (ev.dateText || '') + ' · ' + ev.id + ' · ' + (ev.count || 0) + ' รายการ'));
+      var st = STATUS[ev.status] || STATUS.draft;
+      var label = ev.status === 'open' && !ev.open ? 'หมดเวลารับ' : st[0];
+      d.appendChild(el('div', '')).appendChild(el('span', 'pill ' + st[1], label));
+      d.addEventListener('click', function () { select(ev.id); });
+      box.appendChild(d);
+    });
+    if (isNew) { var n = el('div', 'ev on'); n.appendChild(el('b', '', '＋ กิจกรรมใหม่ (ยังไม่บันทึก)')); box.appendChild(n); }
+  }
+
+  function select(id) {
+    isNew = false;
+    cur = JSON.parse(JSON.stringify(events.filter(function (e) { return e.id === id; })[0]));
+    fill(cur); renderList();
+  }
+
+  // ---------- tabs ----------
+  $('tabs').addEventListener('click', function (e) {
+    var t = e.target.dataset.t; if (!t) return;
+    document.querySelectorAll('#tabs button').forEach(function (b) { b.classList.toggle('on', b.dataset.t === t); });
+    document.querySelectorAll('[data-p]').forEach(function (p) { p.classList.toggle('hide', p.dataset.p !== t); });
+  });
+
+  // ---------- form <-> object ----------
+  function bankRow(b) {
+    var r = el('div', 'r bankr');
+    [['group', 'กลุ่ม/หมายเหตุ'], ['title', 'ชื่อที่แสดง'], ['bank', 'ธนาคาร'], ['no', 'เลขบัญชี'], ['code', 'รหัส']].forEach(function (f) {
+      var i = el('input'); i.placeholder = f[1]; i.value = b[f[0]] || ''; i.dataset.k = f[0]; r.appendChild(i);
+    });
+    var x = el('button', 'bx', '✕'); x.type = 'button'; x.title = 'ลบ'; x.onclick = function () { r.remove(); }; r.appendChild(x);
+    $('bankRows').appendChild(r);
+  }
+  function travelRow(t) {
+    var r = el('div', 'r travr');
+    [['value', 'ค่าที่บันทึก'], ['label', 'ข้อความที่แสดง'], ['sub', 'รายละเอียดย่อย']].forEach(function (f) {
+      var i = el('input'); i.placeholder = f[1]; i.value = t[f[0]] || ''; i.dataset.k = f[0]; r.appendChild(i);
+    });
+    var x = el('button', 'bx', '✕'); x.type = 'button'; x.onclick = function () { r.remove(); }; r.appendChild(x);
+    $('travelRows').appendChild(r);
+  }
+  function cpRow(c) {
+    var r = el('div', 'r cpr');
+    [['id', 'รหัส', 'text'], ['name', 'ชื่อจุด', 'text'], ['start', '', 'datetime-local'], ['end', '', 'datetime-local'], ['due', '', 'time']].forEach(function (f) {
+      var i = el('input'); i.type = f[2]; i.placeholder = f[1]; i.value = c[f[0]] || ''; i.dataset.k = f[0]; r.appendChild(i);
+    });
+    var lb = el('label'), cb = el('input'); cb.type = 'checkbox'; cb.checked = !!c.vanOnly; cb.dataset.k = 'vanOnly';
+    lb.appendChild(cb); lb.appendChild(document.createTextNode('เฉพาะรถตู้')); r.appendChild(lb);
+    var x = el('button', 'bx', '✕'); x.type = 'button'; x.onclick = function () { r.remove(); }; r.appendChild(x);
+    $('cpRows').appendChild(r);
+  }
+  $('addCp').onclick = function () { cpRow({}); };
+  $('addBank').onclick = function () { bankRow({}); };
+  $('addTravel').onclick = function () { travelRow({}); };
+
+  function fill(ev) {
+    var F = ev.fees || {}, S = ev.sections || {};
+    $('f_id').value = ev.id || ''; $('f_id').readOnly = !isNew;
+    $('f_status').value = ev.status || 'draft'; $('f_closeAt').value = ev.closeAt || '';
+    $('f_badge').value = ev.badge || ''; $('f_title').value = ev.title || ''; $('f_org').value = ev.org || '';
+    $('f_dateText').value = ev.dateText || ''; $('f_sheet').value = ev.sheet || ''; $('f_sheet').readOnly = !isNew;
+    $('f_student').value = F.student || 0; $('f_follower').value = F.follower || 0;
+    $('f_shirtFee').value = F.shirt || 0; $('f_maxF').value = F.maxFollowers || 10;
+    $('bankRows').innerHTML = ''; (ev.banks || []).forEach(bankRow);
+    $('f_fac').value = Object.keys(ev.faculties || {}).map(function (k) { return k + ': ' + ev.faculties[k].join(', '); }).join('\n');
+    $('f_cohorts').value = (ev.cohorts || []).join(', ');
+    ['travel', 'followers', 'shirt', 'payment', 'payDate', 'slip'].forEach(function (k) { $('s_' + k).checked = !!S[k]; });
+    $('f_travelNote').value = (ev.travel && ev.travel.note) || '';
+    $('travelRows').innerHTML = ''; ((ev.travel && ev.travel.options) || []).forEach(travelRow);
+    $('f_shirtNote').value = (ev.shirt && ev.shirt.note) || '';
+    $('f_sizes').value = ((ev.shirt && ev.shirt.sizes) || []).join(', ');
+    $('cpRows').innerHTML = ''; (ev.checkpoints || []).forEach(cpRow);
+    renderLinks(ev.id);
+  }
+  function split(s) { return String(s || '').split(/[,\n]/).map(function (x) { return x.trim(); }).filter(String); }
+  function collect() {
+    var fac = {};
+    $('f_fac').value.split('\n').forEach(function (line) {
+      var i = line.indexOf(':'); if (i < 1) return;
+      var k = line.slice(0, i).trim(), v = split(line.slice(i + 1));
+      if (k && v.length) fac[k] = v;
+    });
+    var rows = function (id) {
+      return Array.prototype.map.call($(id).children, function (r) {
+        var o = {}; r.querySelectorAll('input').forEach(function (i) { o[i.dataset.k] = i.type === 'checkbox' ? i.checked : i.value.trim(); }); return o;
+      });
+    };
+    return {
+      id: $('f_id').value.trim().toLowerCase(), status: $('f_status').value, closeAt: $('f_closeAt').value,
+      badge: $('f_badge').value, title: $('f_title').value, org: $('f_org').value, dateText: $('f_dateText').value,
+      sheet: $('f_sheet').value,
+      fees: { student: +$('f_student').value || 0, follower: +$('f_follower').value || 0, shirt: +$('f_shirtFee').value || 0, maxFollowers: +$('f_maxF').value || 10 },
+      banks: rows('bankRows'), faculties: fac, cohorts: split($('f_cohorts').value),
+      sections: { travel: $('s_travel').checked, followers: $('s_followers').checked, shirt: $('s_shirt').checked,
+                  payment: $('s_payment').checked, payDate: $('s_payDate').checked, slip: $('s_slip').checked },
+      travel: { note: $('f_travelNote').value, options: rows('travelRows') },
+      shirt: { note: $('f_shirtNote').value, sizes: split($('f_sizes').value) },
+      checkpoints: rows('cpRows')
+    };
+  }
+
+  function formUrl(id) { return SITE + (id && id !== DEFAULT_ID ? '?e=' + encodeURIComponent(id) : ''); }
+  function renderLinks(id) {
+    var box = $('links'); box.innerHTML = '';
+    if (isNew) { box.appendChild(el('div', 'hint', 'บันทึกกิจกรรมก่อน แล้วลิงก์จะแสดงที่นี่')); return; }
+    [['แบบฟอร์ม', formUrl(id)], ['รายงาน', SITE + 'report.html?e=' + encodeURIComponent(id)]].forEach(function (x) {
+      var row = el('div', 'link'), lb = el('label', 'l', x[0]); lb.style.minWidth = '70px'; lb.style.margin = '0';
+      var i = el('input'); i.readOnly = true; i.value = x[1];
+      var b = el('button', 'b2', 'คัดลอก'); b.type = 'button';
+      b.onclick = function () { try { navigator.clipboard.writeText(i.value); } catch (e) {} b.textContent = 'คัดลอกแล้ว ✓'; setTimeout(function () { b.textContent = 'คัดลอก'; }, 1500); };
+      row.appendChild(lb); row.appendChild(i); row.appendChild(b); box.appendChild(row);
+    });
+  }
+
+  // ---------- actions ----------
+  $('saveBtn').onclick = function () {
+    var ev = collect(), btn = this;
+    if (!ev.title.trim()) return flash('กรุณาใส่ชื่อกิจกรรม', false);
+    btn.disabled = true; btn.textContent = 'กำลังบันทึก…';
+    api({ op: 'save', event: ev, isNew: isNew }).then(function (r) {
+      events = r.events; select(ev.id); flash('บันทึกแล้ว ✓ ฟอร์มจะอัปเดตภายในไม่กี่นาที', true);
+    }).catch(function (e) { flash(e.message || 'บันทึกไม่สำเร็จ', false); })
+      .then(function () { btn.disabled = false; btn.textContent = '💾 บันทึก'; });
+  };
+  function startNew(base) {
+    isNew = true;
+    cur = JSON.parse(JSON.stringify(base));
+    cur.id = ''; cur.sheet = ''; cur.status = 'draft'; cur.closeAt = '';
+    cur.title = base === templateEvent() ? '' : (base.title || '') + ' (สำเนา)';
+    fill(cur); renderList();
+    document.querySelector('#tabs button[data-t="info"]').click();
+    $('f_id').focus();
+    flash('ใส่รหัสลิงก์ + ชื่อกิจกรรม แล้วกดบันทึก', true);
+  }
+  function templateEvent() { return templateEvent.t || (templateEvent.t = JSON.parse(JSON.stringify(events.filter(function (e) { return e.id === DEFAULT_ID; })[0] || events[0]))); }
+  $('newBtn').onclick = function () { startNew(templateEvent()); };
+  $('copyBtn').onclick = function () { if (!isNew) startNew(collect()); };
+  $('previewBtn').onclick = function () {
+    if (isNew) return flash('บันทึกก่อน แล้วจึงดูฟอร์มได้', false);
+    window.open(formUrl(cur.id), '_blank', 'noopener');
+  };
+
+  var saved = ss('apw');
+  if (saved) login(saved, true);
+</script>
+</body>
+</html>

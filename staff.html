@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<title>เจ้าหน้าที่ - เช็คชื่อ</title>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+  :root{--c:#1a56a0;--c2:#2f7bd8;--soft:#eaf2fd;--bg:#f3f6fb;--bd:#dbe3ee;--tx:#1d2733;--mut:#66758a;--ok:#0f7b4b;--warn:#b26a00;--err:#c0392b}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);font-family:'Sarabun','Noto Sans Thai',sans-serif;color:var(--tx);font-size:15px}
+  .wrap{max-width:1200px;margin:0 auto;padding:16px}
+  .card{background:#fff;border:1px solid var(--bd);border-radius:14px;padding:16px;margin-bottom:14px}
+  h1{font-size:20px;margin:0;color:var(--c)}
+  input,select{padding:9px 12px;font:inherit;font-size:15px;border:1.5px solid var(--bd);border-radius:9px;background:#fff}
+  button{border:0;border-radius:9px;padding:8px 14px;font:inherit;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap}
+  .b1{background:linear-gradient(135deg,var(--c),var(--c2));color:#fff}.b2{background:#fff;border:1.5px solid var(--bd);color:var(--tx)}
+  .bs{padding:5px 10px;font-size:13px}.bok{background:#e3f5ec;color:var(--ok)}.bw{background:#fff3de;color:var(--warn)}.bx{background:#fff;border:1px solid #f1c7c2;color:var(--err)}
+  .hide{display:none!important}
+  .top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+  .upd{color:var(--mut);font-size:13px}
+  .login{max-width:380px;margin:12vh auto;text-align:center}
+  .login input{width:100%}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin-bottom:14px}
+  .kpi{background:#fff;border:1px solid var(--bd);border-radius:12px;padding:14px;border-top:4px solid var(--c);cursor:pointer}
+  .kpi.on{outline:2px solid var(--c2)}
+  .kpi .n{font-size:30px;font-weight:700;line-height:1.1}
+  .kpi .n small{font-size:16px;color:var(--mut);font-weight:600}
+  .kpi .s{color:var(--mut);font-size:13px}
+  .bar{height:8px;background:#eef1f5;border-radius:4px;overflow:hidden;margin:8px 0 4px}.bar i{display:block;height:100%;background:var(--ok)}
+  .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+  .tabs button{background:#fff;border:1.5px solid var(--bd);color:var(--mut)}
+  .tabs button.on{background:var(--soft);border-color:var(--c);color:var(--c)}
+  .tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+  .tools input{flex:1;min-width:200px}
+  .alert{background:#fff3de;border:1px solid #f3d9a8;border-radius:10px;padding:10px 14px;margin-bottom:10px;color:#7a4b00}
+  .grp{font-weight:700;margin:14px 0 6px;color:var(--c);display:flex;justify-content:space-between}
+  .row{display:flex;align-items:center;gap:10px;padding:9px 10px;border-bottom:1px solid #edf1f6;flex-wrap:wrap}
+  .row .nm{flex:1;min-width:200px}
+  .row .nm b{display:block}
+  .row .nm small{color:var(--mut)}
+  .pill{display:inline-block;padding:2px 10px;border-radius:99px;font-size:12.5px;font-weight:700}
+  .p-ok{background:#e3f5ec;color:var(--ok)}.p-late{background:#fff3de;color:var(--warn)}.p-extra{background:#fde7d2;color:#a24d00}.p-self{background:#eef1f5;color:var(--mut)}.p-no{background:#fdecea;color:var(--err)}
+  a.tel{color:var(--c);text-decoration:none;font-weight:600}
+  .vanrow{display:grid;grid-template-columns:1fr 140px;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid #edf1f6}
+  .posters{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+  .poster{border:2px solid var(--c);border-radius:14px;padding:24px;text-align:center;background:#fff}
+  .poster h2{margin:0 0 4px;font-size:22px}.poster h3{margin:0 0 14px;color:var(--c);font-size:26px}
+  .poster .qr{display:inline-block;padding:10px;background:#fff}
+  .poster p{margin:8px 0;color:var(--mut)}
+  .msg{padding:10px 14px;border-radius:10px;margin-bottom:10px}.msg.bad{background:#fdecea;color:var(--err)}.msg.ok{background:#e3f5ec;color:var(--ok)}
+  @media print{
+    body{background:#fff}.noprint,.top,.kpis,.tabs,.tools{display:none!important}
+    .wrap{padding:0;max-width:none}.card{border:0;padding:0}
+    .posters{display:block}.poster{page-break-after:always;border-width:3px;min-height:90vh;display:flex;flex-direction:column;justify-content:center}
+    .poster h2{font-size:30px}.poster h3{font-size:40px}.poster p{font-size:20px}
+    .row{page-break-inside:avoid}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div id="loginArea" class="card login">
+    <div style="font-size:40px">📋</div>
+    <h2 style="margin:6px 0 4px">เจ้าหน้าที่ลงทะเบียน</h2>
+    <p class="upd">ใช้รหัสผ่านเดียวกับหน้ารายงาน</p>
+    <form id="loginForm"><input type="password" id="pw" placeholder="รหัสผ่าน" autocomplete="current-password">
+      <button class="b1" style="width:100%;margin-top:10px" id="loginBtn">เข้าสู่ระบบ</button></form>
+    <div id="loginErr" style="color:var(--err);margin-top:8px;min-height:20px"></div>
+  </div>
+
+  <div id="app" class="hide">
+    <div class="top">
+      <div><h1 id="title">เช็คชื่อ</h1><div class="upd" id="upd"></div></div>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <label class="upd"><input type="checkbox" id="auto" checked style="padding:0"> อัปเดตอัตโนมัติทุก 30 วิ</label>
+        <button class="b2" id="reload">🔄 รีเฟรช</button>
+        <button class="b2" id="xls">📊 Excel</button>
+        <button class="b2" id="logout">ออก</button>
+      </div>
+    </div>
+    <div id="msg" class="msg hide"></div>
+    <div class="kpis" id="kpis"></div>
+    <div class="tabs" id="tabs"></div>
+    <div class="card" id="panel"></div>
+  </div>
+</div>
+
+<script>
+  var WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbyVBgO6JyiW8T-3afDmLqV143ANGXbub-l2ee2O4GOOsxB6S4ILwywefFyhEKzseyk/exec';
+  var SITE = 'https://sukonteam.github.io/seminar69/';
+  var VAN = 'รถตู้ที่จัดให้';
+  var $ = function (id) { return document.getElementById(id); };
+  var E = '', pw = '', D = null, tab = '', filter = 'not', q = '', timer = null, busy = false;
+  try { E = new URLSearchParams(location.search).get('e') || ''; } catch (e) {}
+  function el(t, c, x) { var e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }
+  function ss(k, v) { try { if (v === undefined) return sessionStorage.getItem(k); if (v === null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, v); } catch (e) { return null; } }
+  function flash(t, ok) { var m = $('msg'); m.textContent = t; m.className = 'msg ' + (ok ? 'ok' : 'bad'); clearTimeout(flash.t); flash.t = setTimeout(function () { m.classList.add('hide'); }, 4000); }
+
+  function api(p) {
+    p.password = pw; p.e = E; p.action = 'staff';
+    if (window.google && google.script && google.script.run) return new Promise(function (res, rej) { google.script.run.withSuccessHandler(res).withFailureHandler(rej).staffApi(p); });
+    return fetch(WEB_APP_URL, { method: 'POST', body: JSON.stringify(p) })
+      .then(function (r) { return r.json(); }, function () { throw new Error('เชื่อมต่อไม่ได้'); })
+      .then(function (r) { if (!r.ok) throw new Error(r.error || 'ทำรายการไม่สำเร็จ'); return r; });
+  }
+  function load(silent) {
+    if (busy) return; busy = true;
+    return api({ op: 'status' }).then(function (r) { set(r); }).catch(function (e) { if (!silent) flash(e.message, false); throw e; })
+      .then(function () { busy = false; }, function (e) { busy = false; throw e; });
+  }
+  function set(r) {
+    D = r; if (!tab) tab = (r.event.checkpoints[0] || {}).id || 'vans';
+    $('title').textContent = '📋 เช็คชื่อ — ' + r.event.title;
+    $('upd').textContent = 'อัปเดตล่าสุด ' + r.now;
+    render();
+  }
+
+  // ---------- login ----------
+  function login(p, silent) {
+    pw = p; $('loginBtn').disabled = true;
+    load(true).then(function () {
+      ss('spw', p); $('loginArea').classList.add('hide'); $('app').classList.remove('hide');
+      timer = setInterval(function () { if ($('auto').checked && !document.hidden) load(true).catch(function () {}); }, 30000);
+    }).catch(function (e) { ss('spw', null); $('loginErr').textContent = silent ? '' : e.message; $('loginBtn').disabled = false; });
+  }
+  $('loginForm').onsubmit = function (e) { e.preventDefault(); if ($('pw').value) login($('pw').value); };
+  $('logout').onclick = function () { ss('spw', null); location.reload(); };
+  $('reload').onclick = function () { load(); };
+
+  // ---------- คำนวณ ----------
+  function recMap(cp) { var m = {}; D.records.forEach(function (r) { if (r.cp === cp) m[r.row] = r; }); return m; }
+  function expected(cp) {
+    return D.people.filter(function (p) { return p.attend && (!cp.vanOnly || p.travel === VAN); });
+  }
+  function stats(cp) {
+    var m = recMap(cp.id), exp = expected(cp), came = 0, self = 0;
+    exp.forEach(function (p) { var r = m[p.row]; if (r) { if (r.status === 'เดินทางเอง') self++; else came++; } });
+    var expRows = {}; exp.forEach(function (p) { expRows[p.row] = 1; });
+    var extra = D.records.filter(function (r) { return r.cp === cp.id && !expRows[r.row]; });
+    return { exp: exp.length, came: came, self: self, extra: extra, left: exp.length - came - self };
+  }
+  function cls(st) {
+    if (!st) return 'p-no';
+    if (/เพิ่ม/.test(st)) return 'p-extra'; if (/สาย/.test(st)) return 'p-late'; if (/เดินทางเอง/.test(st)) return 'p-self'; return 'p-ok';
+  }
+
+  // ---------- render ----------
+  function render() {
+    var cps = D.event.checkpoints, k = $('kpis'); k.innerHTML = '';
+    cps.forEach(function (cp) {
+      var s = stats(cp), d = el('div', 'kpi' + (tab === cp.id ? ' on' : ''));
+      d.appendChild(el('div', 's', cp.name));
+      var n = el('div', 'n', String(s.came)); n.appendChild(el('small', '', ' / ' + s.exp + ' คน')); d.appendChild(n);
+      var bar = el('div', 'bar'), i = el('i'); i.style.width = (s.exp ? Math.round(s.came / s.exp * 100) : 0) + '%'; bar.appendChild(i); d.appendChild(bar);
+      d.appendChild(el('div', 's', 'ยังไม่มา ' + s.left + (cp.vanOnly ? ' · เดินทางเอง ' + s.self : '') + (s.extra.length ? ' · ⚠️ ' + (cp.vanOnly ? 'ขึ้นเพิ่ม ' : 'มาเพิ่ม ') + s.extra.length : '')));
+      d.onclick = function () { tab = cp.id; render(); };
+      k.appendChild(d);
+    });
+    var t = $('tabs'); t.innerHTML = '';
+    cps.map(function (c) { return [c.id, c.name]; }).concat([['vans', '🚐 จัดคันรถตู้'], ['qr', '🖨️ ป้าย QR']]).forEach(function (x) {
+      var b = el('button', tab === x[0] ? 'on' : '', x[1]); b.onclick = function () { tab = x[0]; render(); }; t.appendChild(b);
+    });
+    var cp = cps.filter(function (c) { return c.id === tab; })[0];
+    if (cp) renderCp(cp); else if (tab === 'vans') renderVans(); else renderQr();
+  }
+
+  function renderCp(cp) {
+    var P = $('panel'); P.innerHTML = '';
+    var m = recMap(cp.id), s = stats(cp);
+    if (s.extra.length) {
+      var a = el('div', 'alert');
+      a.appendChild(el('b', '', '⚠️ ' + (cp.vanOnly ? 'ขึ้นรถเพิ่ม (ไม่ได้ลงชื่อรถตู้)' : 'มาเพิ่ม (ลงชื่อว่าไม่เข้าร่วม)') + ' ' + s.extra.length + ' คน: '));
+      a.appendChild(document.createTextNode(s.extra.map(function (r) {
+        var p = D.people.filter(function (x) { return x.row === r.row; })[0]; return (p ? p.name : '#' + r.row) + ' (' + r.time.slice(11, 16) + ')';
+      }).join(', ')));
+      P.appendChild(a);
+    }
+    var tools = el('div', 'tools');
+    var f = el('select'); [['not', 'ยังไม่มา'], ['came', 'มาแล้ว'], ['all', 'ทั้งหมด']].forEach(function (o) { var op = el('option', '', o[1]); op.value = o[0]; f.appendChild(op); });
+    f.value = filter; f.onchange = function () { filter = f.value; renderCp(cp); };
+    var s2 = el('input'); s2.placeholder = '🔎 ค้นหาชื่อ / รหัส / เบอร์'; s2.value = q;
+    s2.oninput = function () { q = s2.value; renderList(); };
+    tools.appendChild(f); tools.appendChild(s2); P.appendChild(tools);
+    var list = el('div'); P.appendChild(list);
+
+    function renderList() {
+      list.innerHTML = '';
+      var ql = q.trim().toLowerCase();
+      var ppl = expected(cp).concat(D.people.filter(function (p) { return m[p.row] && expected(cp).indexOf(p) < 0; }));
+      ppl = ppl.filter(function (p) {
+        var r = m[p.row];
+        if (filter === 'not' && r) return false;
+        if (filter === 'came' && !r) return false;
+        return !ql || (p.name + ' ' + p.sid + ' ' + p.phone).toLowerCase().indexOf(ql) > -1;
+      });
+      var key = cp.vanOnly ? function (p) { return p.van || 'ยังไม่กำหนดคัน'; } : function (p) { return p.faculty || '-'; };
+      var groups = {}, order = [];
+      ppl.forEach(function (p) { var g = key(p); if (!groups[g]) { groups[g] = []; order.push(g); } groups[g].push(p); });
+      order.sort(function (a, b) { return a.localeCompare(b, 'th', { numeric: true }); });
+      if (!ppl.length) list.appendChild(el('p', 'upd', filter === 'not' ? '✅ มาครบแล้ว' : 'ไม่พบรายชื่อ'));
+      order.forEach(function (g) {
+        var h = el('div', 'grp'); h.appendChild(el('span', '', g)); h.appendChild(el('span', 'upd', groups[g].length + ' คน')); list.appendChild(h);
+        groups[g].sort(function (a, b) { return a.name.localeCompare(b.name, 'th'); }).forEach(function (p) { list.appendChild(personRow(cp, p, m[p.row])); });
+      });
+    }
+    renderList();
+  }
+
+  function personRow(cp, p, r) {
+    var row = el('div', 'row'), nm = el('div', 'nm');
+    nm.appendChild(el('b', '', p.name));
+    nm.appendChild(el('small', '', p.faculty + ' · ' + p.major + ' · ' + p.sid + (p.followers ? ' · ผู้ติดตาม ' + p.followers : '') + (!cp.vanOnly && p.van ? ' · ' + p.van : '')));
+    row.appendChild(nm);
+    if (p.phone) { var t = el('a', 'tel', '📞 ' + p.phone); t.href = 'tel:' + p.phone; row.appendChild(t); }
+    row.appendChild(el('span', 'pill ' + cls(r && r.status), r ? r.status + ' ' + r.time.slice(11, 16) : 'ยังไม่มา'));
+    if (!r) {
+      row.appendChild(btn('ลงแทน', 'bs bok', function () { act('mark', cp, p, 'staff'); }));
+      if (cp.vanOnly) row.appendChild(btn('เดินทางเอง', 'bs bw', function () { act('mark', cp, p, 'self'); }));
+    } else {
+      row.appendChild(btn('ยกเลิก', 'bs bx', function () { if (confirm('ยกเลิกการลงทะเบียนของ ' + p.name + ' ที่จุดนี้?')) act('unmark', cp, p); }));
+    }
+    return row;
+  }
+  function btn(t, c, fn) { var b = el('button', c, t); b.type = 'button'; b.onclick = fn; return b; }
+  function act(op, cp, p, kind) {
+    api({ op: op, cp: cp.id, row: p.row, kind: kind }).then(function (r) { set(r); flash('บันทึกแล้ว: ' + p.name, true); })
+      .catch(function (e) { flash(e.message, false); });
+  }
+
+  // ---------- จัดคันรถตู้ ----------
+  function renderVans() {
+    var P = $('panel'); P.innerHTML = '';
+    var riders = D.people.filter(function (p) { return p.attend && p.travel === VAN; })
+      .sort(function (a, b) { return (a.faculty + a.major + a.name).localeCompare(b.faculty + b.major + b.name, 'th'); });
+    var used = riders.map(function (p) { return parseInt(String(p.van).replace(/\D/g, ''), 10) || 0; });
+    var tools = el('div', 'tools');
+    var nv = el('input'); nv.type = 'number'; nv.min = 1; nv.max = 30; nv.style.maxWidth = '90px'; nv.value = Math.max(1, Math.max.apply(null, used.concat([Math.ceil(riders.length / 13) || 1])));
+    var seats = el('input'); seats.type = 'number'; seats.min = 1; seats.max = 20; seats.style.maxWidth = '90px'; seats.value = 13;
+    tools.appendChild(el('span', '', 'จำนวนคัน')); tools.appendChild(nv);
+    tools.appendChild(el('span', '', 'ที่นั่ง/คัน')); tools.appendChild(seats);
+    tools.appendChild(btn('⚡ แบ่งอัตโนมัติ (ตามคณะ)', 'b2', function () {
+      var n = +nv.value || 1, s = +seats.value || 13;
+      if (riders.length > n * s && !confirm('ผู้โดยสาร ' + riders.length + ' คน มากกว่าที่นั่ง ' + n * s + ' ที่ ต่อเลยไหม?')) return;
+      riders.forEach(function (p, i) { sel[p.row].value = 'คัน ' + Math.min(n, Math.floor(i / s) + 1); });
+      sum();
+    }));
+    tools.appendChild(btn('💾 บันทึกคันรถ', 'b1', function () {
+      var vans = {}; riders.forEach(function (p) { vans[p.row] = sel[p.row].value; });
+      api({ op: 'vans', vans: vans }).then(function (r) { set(r); flash('บันทึกคันรถแล้ว', true); }).catch(function (e) { flash(e.message, false); });
+    }));
+    tools.appendChild(btn('🖨️ พิมพ์ใบรายชื่อ', 'b2', function () { window.print(); }));
+    P.appendChild(tools);
+    var info = el('div', 'upd'); P.appendChild(info);
+    var sel = {};
+    function opts(s, n) { s.innerHTML = ''; var o0 = el('option', '', '-- ยังไม่กำหนด --'); o0.value = ''; s.appendChild(o0); for (var i = 1; i <= n; i++) { var o = el('option', '', 'คัน ' + i); o.value = 'คัน ' + i; s.appendChild(o); } }
+    riders.forEach(function (p) {
+      var r = el('div', 'vanrow'), nm = el('div');
+      nm.appendChild(el('b', '', p.name)); nm.appendChild(el('div', 'upd', p.faculty + ' · ' + p.major + ' · 📞 ' + p.phone + (p.followers ? ' · ผู้ติดตาม ' + p.followers : '')));
+      var s = el('select'); opts(s, +nv.value); s.value = p.van || ''; s.onchange = sum; sel[p.row] = s;
+      r.appendChild(nm); r.appendChild(s); P.appendChild(r);
+    });
+    nv.onchange = function () { riders.forEach(function (p) { var v = sel[p.row].value; opts(sel[p.row], +nv.value || 1); sel[p.row].value = v; }); sum(); };
+    function sum() {
+      var c = {}; riders.forEach(function (p) { var v = sel[p.row].value || 'ยังไม่กำหนด'; c[v] = (c[v] || 0) + 1 + (p.followers || 0); });
+      info.textContent = 'ผู้ลงชื่อรถตู้ ' + riders.length + ' คน · ' + Object.keys(c).sort().map(function (k) { return k + ': ' + c[k]; }).join(' · ') + ' (รวมผู้ติดตาม)';
+    }
+    sum();
+    if (!riders.length) P.appendChild(el('p', 'upd', 'ยังไม่มีผู้ลงชื่อเดินทางโดยรถตู้'));
+  }
+
+  // ---------- ป้าย QR ----------
+  function renderQr() {
+    var P = $('panel'); P.innerHTML = '';
+    var tools = el('div', 'tools'); tools.appendChild(btn('🖨️ พิมพ์ป้าย (1 จุด/หน้า)', 'b1', function () { window.print(); }));
+    tools.appendChild(el('span', 'upd', 'ป้ายเป็นลิงก์ถาวร สแกนได้เฉพาะช่วงเวลาของแต่ละจุด'));
+    P.appendChild(tools);
+    var g = el('div', 'posters'); P.appendChild(g);
+    var M = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+    D.event.checkpoints.forEach(function (cp) {
+      var url = SITE + 'checkin.html?e=' + encodeURIComponent(D.event.id) + '&cp=' + encodeURIComponent(cp.id);
+      var d = el('div', 'poster');
+      d.appendChild(el('h2', '', 'สแกนลงทะเบียน'));
+      d.appendChild(el('h3', '', cp.name));
+      var qr = el('div', 'qr'); d.appendChild(qr);
+      var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}:\d{2})$/.exec(cp.start) || [];
+      d.appendChild(el('p', '', 'วันที่ ' + (+m[3]) + ' ' + M[+m[2] - 1] + ' ' + (+m[1] + 543) + ' · เปิด ' + m[4] + '–' + cp.end.slice(11) + ' น.'));
+      d.appendChild(el('p', '', 'ครั้งแรกกรอก รหัสนักศึกษา + เบอร์โทร 4 ตัวท้าย'));
+      d.appendChild(el('p', '', D.event.title));
+      g.appendChild(d);
+      try { new QRCode(qr, { text: url, width: 260, height: 260, correctLevel: QRCode.CorrectLevel.M }); }
+      catch (e) { qr.appendChild(el('div', 'upd', url)); }
+    });
+  }
+
+  // ---------- Excel ----------
+  $('xls').onclick = function () {
+    if (!D) return;
+    var cps = D.event.checkpoints, maps = {}; cps.forEach(function (c) { maps[c.id] = recMap(c.id); });
+    var rows = D.people.map(function (p) {
+      var o = { 'ชื่อ-นามสกุล': p.name, 'รหัส': p.sid, 'เบอร์โทร': p.phone, 'คณะ': p.faculty, 'สาขา': p.major, 'รุ่น': p.cohort,
+                'ความประสงค์': p.attend ? 'เข้าร่วม' : 'ไม่เข้าร่วม', 'การเดินทาง': p.travel, 'คันรถ': p.van, 'ผู้ติดตาม': p.followers };
+      cps.forEach(function (c) { var r = maps[c.id][p.row]; o[c.name] = r ? r.status + ' ' + r.time : ''; });
+      return o;
+    });
+    var wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), 'เช็คชื่อ');
+    XLSX.writeFile(wb, 'เช็คชื่อ_' + D.event.id + '_' + new Date().toISOString().slice(0, 10) + '.xlsx');
+  };
+
+  var saved = ss('spw'); if (saved) login(saved, true);
+</script>
+</body>
+</html>
