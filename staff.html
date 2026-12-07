@@ -54,7 +54,8 @@
   .posters{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
   .poster{border:2px solid var(--c);border-radius:14px;padding:24px;text-align:center;background:#fff}
   .poster h2{margin:0 0 4px;font-size:22px}.poster h3{margin:0 0 14px;color:var(--c);font-size:26px}
-  .poster .qr{display:inline-block;padding:10px;background:#fff}
+  .poster .qr{display:flex;justify-content:center;padding:10px;background:#fff}
+  .poster .qr img,.poster .qr canvas{display:block;margin:0 auto}
   .poster p{margin:8px 0;color:var(--mut)}
   .sumbox{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:8px;margin-bottom:8px}
   .sb{background:#f3f6fb;border-radius:10px;padding:10px;text-align:center}.sb b{display:block;font-size:24px;line-height:1.1}.sb span{font-size:12.5px;color:var(--mut)}
@@ -107,8 +108,12 @@
   @media print{
     body{background:#fff}.noprint,.top,.kpis,.tabs,.tools{display:none!important}
     .wrap{padding:0;max-width:none}.card{border:0;padding:0}
-    .posters{display:block}.poster{page-break-after:always;border-width:3px;min-height:90vh;display:flex;flex-direction:column;justify-content:center}
-    .poster h2{font-size:30px}.poster h3{font-size:40px}.poster p{font-size:20px}
+    @page{size:A4 portrait;margin:12mm}
+    #panel > p.upd,.msg{display:none!important}
+    .posters{display:block}
+    .poster{page-break-after:avoid;page-break-inside:avoid;break-inside:avoid;border-width:3px;padding:16mm 10mm;display:flex;flex-direction:column;align-items:center;justify-content:center;height:250mm;box-sizing:border-box;overflow:hidden}
+    .poster h2{font-size:26px}.poster h3{font-size:38px;margin-bottom:10px}.poster p{font-size:18px;margin:5px 0}
+    .poster .qr img,.poster .qr canvas{width:95mm!important;height:95mm!important}
     .row{page-break-inside:avoid}
   }
 </style>
