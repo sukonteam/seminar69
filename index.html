@@ -147,7 +147,14 @@
   .loading{text-align:center;padding:48px 20px;color:var(--mut)}
   .spin{width:34px;height:34px;border:3px solid var(--soft);border-top-color:var(--c);border-radius:50%;margin:0 auto 12px;animation:sp 1s linear infinite}
   @keyframes sp{to{transform:rotate(360deg)}}
+  .qrov{position:fixed;inset:0;background:#fff;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;text-align:center}
+  .qrov h2{margin:0 0 4px;font-size:22px;color:var(--c)}
+  .qrov p{margin:6px 0;color:var(--mut)}
+  .qrov #qrBox{padding:12px;background:#fff;border-radius:12px}
+  .qrov #qrBox img,.qrov #qrBox canvas{width:min(78vw,62vh)!important;height:auto!important}
+  .qrov .x{position:absolute;top:14px;right:14px;border:0;background:#eef1f5;border-radius:99px;width:44px;height:44px;font-size:22px;cursor:pointer}
 </style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 </head>
 <body>
 <div class="wrap">
@@ -173,11 +180,22 @@
     <div class="card">
       <div class="sec-h">🔐 สำหรับเจ้าหน้าที่ (ต้องใช้รหัสผ่าน)</div>
       <div class="menu">
+        <button class="mbtn sm" id="mQr" type="button"><span class="mi">📱</span><span><b>แสดง QR ให้นักศึกษาสแกน</b><small>เปิด QR เต็มจอบนมือถือ/แท็บเล็ต ให้นักศึกษาสแกนได้ทันที</small></span></button>
         <a class="mbtn sm" id="mStaff" target="_blank" rel="noopener"><span class="mi">📋</span><span><b>เช็คชื่อวันงาน</b><small>ยอดแต่ละจุด · คนที่ยังไม่มา · จัดคันรถ · พิมพ์ป้าย QR</small></span></a>
         <a class="mbtn sm" id="mReport" target="_blank" rel="noopener"><span class="mi">📊</span><span><b>รายงานสรุป</b><small>รายชื่อทั้งหมด · สลิป · ดาวน์โหลด Excel</small></span></a>
         <a class="mbtn sm" id="mAdmin" target="_blank" rel="noopener"><span class="mi">🛠️</span><span><b>หลังบ้าน</b><small>แก้ข้อมูลกิจกรรม ค่าใช้จ่าย บัญชี เวลาลงทะเบียน</small></span></a>
       </div>
     </div>
+  </div>
+
+  <!-- QR เต็มจอ -->
+  <div id="qrOv" class="qrov hide">
+    <button class="x" id="qrClose" type="button" aria-label="ปิด">✕</button>
+    <h2>📱 สแกนลงทะเบียน</h2>
+    <p id="qrTitle"></p>
+    <div id="qrBox"></div>
+    <p style="font-size:17px;color:var(--tx)"><b>ครั้งแรก:</b> กรอกรหัสนักศึกษา + เบอร์โทร 4 ตัวท้าย</p>
+    <p>1 เครื่อง : 1 คน · ใช้มือถือของตนเอง</p>
   </div>
 
   <!-- แบบประเมินความพึงพอใจ -->
@@ -504,6 +522,7 @@
     });
     refresh();
     go(currentView());
+    if (wantQr) { wantQr = false; openQr(); }
   }
 
   // ---------- เมนูหลัก / สลับหน้า ----------
@@ -546,6 +565,22 @@
     });
   }
   setInterval(function () { if (!$('hubArea').classList.contains('hide')) { renderCiButtons(); renderEvButton(); } }, 30000);
+
+  // ---------- QR เต็มจอ (ให้นักศึกษาสแกนจากจอมือถือเจ้าหน้าที่ หรือพิมพ์ติด) ----------
+  var qrMade = false;
+  function openQr() {
+    var url = SITE + (CFG && CFG.id && CFG.id !== 'seminar69' ? '?e=' + encodeURIComponent(CFG.id) : '');
+    $('qrTitle').textContent = (CFG && CFG.title) || '';
+    if (!qrMade) {
+      try { new QRCode($('qrBox'), { text: url, width: 512, height: 512, correctLevel: QRCode.CorrectLevel.M }); }
+      catch (e) { $('qrBox').textContent = url; }
+      qrMade = true;
+    }
+    show('qrOv', true);
+    try { if (navigator.wakeLock) navigator.wakeLock.request('screen'); } catch (e) {}
+  }
+  $('qrClose').addEventListener('click', function () { show('qrOv', false); });
+  var wantQr = false; try { wantQr = new URLSearchParams(location.search).get('qr') === '1'; } catch (x) {}
 
   // ---------- แบบประเมิน ----------
   var EVQ = null, EVA = {};
@@ -632,6 +667,7 @@
     $('mStaff').href = SITE + 'staff.html' + q;
     $('mReport').href = SITE + 'report.html' + (cfg.id ? '?e=' + encodeURIComponent(cfg.id) : '');
     $('mAdmin').href = SITE + 'admin.html';
+    $('mQr').onclick = openQr;
   }
 
   // ---------- ลงทะเบียนวันงาน (QR เดียว ใช้ได้ทุกจุด) ----------

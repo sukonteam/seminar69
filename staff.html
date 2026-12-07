@@ -349,6 +349,9 @@
   function renderQr() {
     var P = $('panel'); P.innerHTML = '';
     var tools = el('div', 'tools'); tools.appendChild(btn('🖨️ พิมพ์ป้าย', 'b1', function () { window.print(); }));
+    tools.appendChild(btn('📱 แสดง QR เต็มจอ (ให้สแกนจากมือถือ)', 'b2', function () {
+      window.open(SITE + '?qr=1' + (D.event.id && D.event.id !== 'seminar69' ? '&e=' + encodeURIComponent(D.event.id) : ''), '_blank', 'noopener');
+    }));
     tools.appendChild(el('span', 'upd', 'ป้ายเดียวใช้ได้ทุกจุด พิมพ์หลายแผ่นแล้วติดทุกจุดได้เลย ระบบรู้เองตามเวลาว่าเป็นจุดไหน'));
     P.appendChild(tools);
     var M = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
