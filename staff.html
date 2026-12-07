@@ -71,6 +71,11 @@
   .dist{font-size:11px;color:var(--mut)}
   .cm{background:#f7f9fc;border-radius:8px;padding:8px 12px;margin:6px 0;font-size:14px}
   @media (max-width:640px){.ev-k{grid-template-columns:repeat(2,1fr)}.evrow{grid-template-columns:24px 1fr 46px 80px}.evrow .evbar,.evrow .sdv{display:none}}
+  .liveqr{position:fixed;inset:0;background:#fff;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;text-align:center}
+  .liveqr h2{margin:0;color:var(--c);font-size:24px}.liveqr p{margin:6px 0;color:var(--mut)}
+  .liveqr #lqBox img,.liveqr #lqBox canvas{width:min(80vw,62vh)!important;height:auto!important}
+  .liveqr .lqc{font-size:18px;font-weight:700;color:var(--c)}
+  .liveqr .lx{position:absolute;top:14px;right:14px;border:0;background:#eef1f5;border-radius:99px;width:46px;height:46px;font-size:22px;cursor:pointer}
   .msg{padding:10px 14px;border-radius:10px;margin-bottom:10px}.msg.bad{background:#fdecea;color:var(--err)}.msg.ok{background:#e3f5ec;color:var(--ok)}
   .seq{flex:none;min-width:30px;height:30px;border-radius:8px;background:#fdecea;color:var(--err);display:grid;place-items:center;font-weight:700;font-size:14px;padding:0 4px}
   .pname{display:block;color:var(--err);font-size:17px;font-weight:700}
@@ -160,7 +165,7 @@
       .then(function () { busy = false; }, function (e) { busy = false; throw e; });
   }
   function set(r) {
-    D = r; if (!tab) tab = (r.event.checkpoints[0] || {}).id || 'vans';
+    D = r; if (!tab) tab = location.hash === '#qr' ? 'qr' : (r.event.checkpoints[0] || {}).id || 'vans';
     $('title').textContent = '📋 เช็คชื่อ — ' + r.event.title;
     $('upd').textContent = 'อัปเดตล่าสุด ' + r.now;
     render();
@@ -351,27 +356,58 @@
   }
 
   // ---------- ป้าย QR ----------
+  // ---------- QR: (1) เปลี่ยนทุก 30 วิ บนมือถืออาจารย์  (2) ป้ายกระดาษรหัสคงที่ ----------
+  function qrUrl(k) { return SITE + '?' + (D.event.id && D.event.id !== 'seminar69' ? 'e=' + encodeURIComponent(D.event.id) + '&' : '') + 'k=' + encodeURIComponent(k); }
+  function drawQr(box, text, size) {
+    box.innerHTML = '';
+    try { new QRCode(box, { text: text, width: size, height: size, correctLevel: QRCode.CorrectLevel.M }); }
+    catch (e) { box.appendChild(el('div', 'upd', text)); }
+  }
   function renderQr() {
     var P = $('panel'); P.innerHTML = '';
-    var tools = el('div', 'tools'); tools.appendChild(btn('🖨️ พิมพ์ป้าย', 'b1', function () { window.print(); }));
-    tools.appendChild(btn('📱 แสดง QR เต็มจอ (ให้สแกนจากมือถือ)', 'b2', function () {
-      window.open(SITE + '?qr=1' + (D.event.id && D.event.id !== 'seminar69' ? '&e=' + encodeURIComponent(D.event.id) : ''), '_blank', 'noopener');
-    }));
-    tools.appendChild(el('span', 'upd', 'ป้ายเดียวใช้ได้ทุกจุด พิมพ์หลายแผ่นแล้วติดทุกจุดได้เลย ระบบรู้เองตามเวลาว่าเป็นจุดไหน'));
+    var tools = el('div', 'tools');
+    tools.appendChild(btn('📱 เปิด QR เปลี่ยนทุก 30 วิ (เต็มจอ)', 'b1', openLiveQr));
+    tools.appendChild(btn('🖨️ พิมพ์ป้าย QR', 'b2', function () { window.print(); }));
     P.appendChild(tools);
+    P.appendChild(el('p', 'upd', 'นักศึกษาลงทะเบียนได้เฉพาะเมื่อสแกน QR จากอาจารย์ · แบบเต็มจอเปลี่ยนรหัสทุก 30 วินาที ถ่ายรูปส่งต่อแล้วใช้ไม่ได้ · ป้ายกระดาษใช้รหัสคงที่'));
     var M = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
-    var url = SITE + (D.event.id && D.event.id !== 'seminar69' ? '?e=' + encodeURIComponent(D.event.id) : '');
     var d = el('div', 'poster'), g = el('div', 'posters'); g.appendChild(d); P.appendChild(g);
     d.appendChild(el('h2', '', D.event.title));
     d.appendChild(el('h3', '', '📱 สแกนลงทะเบียน'));
-    var qr = el('div', 'qr'); d.appendChild(qr);
+    var qr = el('div', 'qr', 'กำลังสร้าง QR…'); d.appendChild(qr);
     D.event.checkpoints.forEach(function (cp) {
       var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}:\d{2})$/.exec(cp.start) || [];
       d.appendChild(el('p', '', (+m[3]) + ' ' + M[+m[2] - 1] + ' · ' + m[4] + '–' + cp.end.slice(11) + ' น. · ' + cp.name));
     });
     d.appendChild(el('p', '', 'ครั้งแรก: กรอกเบอร์โทรที่ลงทะเบียนไว้ แล้วกดยืนยันชื่อ · ครั้งต่อไป: กดปุ่มเดียว'));
-    try { new QRCode(qr, { text: url, width: 280, height: 280, correctLevel: QRCode.CorrectLevel.M }); }
-    catch (e) { qr.appendChild(el('div', 'upd', url)); }
+    api({ op: 'qr' }).then(function (r) { drawQr(qr, qrUrl(r.static), 280); }).catch(function (e) { qr.textContent = e.message; });
+  }
+  var liveTimer = null;
+  function openLiveQr() {
+    var ov = $('liveQr');
+    if (!ov) {
+      ov = el('div', 'liveqr'); ov.id = 'liveQr';
+      ov.innerHTML = '<button class="lx" type="button" aria-label="ปิด">✕</button><h2>📱 สแกนลงทะเบียน</h2><p id="lqT"></p><div id="lqBox"></div><p id="lqC" class="lqc"></p><p>ครั้งแรก: กรอกเบอร์โทรที่ลงทะเบียนไว้ · 1 เครื่อง : 1 คน</p>';
+      document.body.appendChild(ov);
+      ov.querySelector('.lx').onclick = function () { ov.classList.add('hide'); clearTimeout(liveTimer); };
+    }
+    ov.classList.remove('hide');
+    $('lqT').textContent = D.event.title;
+    try { if (navigator.wakeLock) navigator.wakeLock.request('screen'); } catch (e) {}
+    var tick = function () {
+      api({ op: 'qr' }).then(function (r) {
+        drawQr($('lqBox'), qrUrl(r.rotating), 520);
+        var end = Date.now() + r.nextInMs;
+        var cd = function () {
+          var left = Math.max(0, Math.ceil((end - Date.now()) / 1000));
+          $('lqC').textContent = 'QR เปลี่ยนใหม่ใน ' + left + ' วินาที';
+          if (left > 0 && !ov.classList.contains('hide')) liveTimer = setTimeout(cd, 1000);
+          else if (!ov.classList.contains('hide')) tick();
+        };
+        cd();
+      }).catch(function (e) { $('lqC').textContent = '⚠️ ' + e.message + ' (ลองใหม่ใน 5 วิ)'; liveTimer = setTimeout(tick, 5000); });
+    };
+    clearTimeout(liveTimer); tick();
   }
 
   // ---------- ผลประเมิน ----------

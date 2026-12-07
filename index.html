@@ -175,7 +175,7 @@
       <div class="menu">
         <button class="mbtn" id="mForm" type="button"><span class="mi">📝</span><span><b>กรอกแบบสำรวจ</b><small id="mFormSub">ยืนยันเข้าร่วม / ไม่เข้าร่วม และแนบสลิป</small></span></button>
       </div>
-      <div class="sec-h" style="margin-top:16px">✅ ลงทะเบียนวันงาน <span style="font-weight:400">(กดได้เมื่อถึงเวลา · เปิดก่อนเวลา 30 นาที)</span></div>
+      <div class="sec-h" style="margin-top:16px">✅ ลงทะเบียนวันงาน <span style="font-weight:400">(สแกน QR จากอาจารย์ที่จุดลงทะเบียน · เปิดก่อนเวลา 30 นาที)</span></div>
       <div class="menu" id="mCiList"></div>
       <div class="sec-h" style="margin-top:16px">⭐ หลังจบงาน</div>
       <div class="menu"><button class="mbtn off" id="mEv" type="button"><span class="mi">⭐</span><span><b id="mEvT">4. แบบประเมินความพึงพอใจ</b><small id="mEvSub"></small></span></button></div>
@@ -183,7 +183,7 @@
     <div class="card">
       <div class="sec-h">🔐 สำหรับเจ้าหน้าที่ (ต้องใช้รหัสผ่าน)</div>
       <div class="menu">
-        <button class="mbtn sm" id="mQr" type="button"><span class="mi">📱</span><span><b>แสดง QR ให้นักศึกษาสแกน</b><small>เปิด QR เต็มจอบนมือถือ/แท็บเล็ต ให้นักศึกษาสแกนได้ทันที</small></span></button>
+        <a class="mbtn sm" id="mQr" target="_blank" rel="noopener"><span class="mi">📱</span><span><b>แสดง QR ให้นักศึกษาสแกน</b><small>QR เปลี่ยนทุก 30 วิ บนมือถืออาจารย์ หรือพิมพ์ป้าย (ต้องใช้รหัสผ่าน)</small></span></a>
         <a class="mbtn sm" id="mStaff" target="_blank" rel="noopener"><span class="mi">📋</span><span><b>เช็คชื่อวันงาน</b><small>ยอดแต่ละจุด · คนที่ยังไม่มา · จัดคันรถ · พิมพ์ป้าย QR</small></span></a>
         <a class="mbtn sm" id="mReport" target="_blank" rel="noopener"><span class="mi">📊</span><span><b>รายงานสรุป</b><small>รายชื่อทั้งหมด · สลิป · ดาวน์โหลด Excel</small></span></a>
         <a class="mbtn sm" id="mAdmin" target="_blank" rel="noopener"><span class="mi">🛠️</span><span><b>หลังบ้าน</b><small>แก้ข้อมูลกิจกรรม ค่าใช้จ่าย บัญชี เวลาลงทะเบียน</small></span></a>
@@ -403,6 +403,13 @@
   var SITE = 'https://sukonteam.github.io/seminar69/';
 
   var CFG = null, EV = '', touched = false;
+  // รหัสจาก QR ของอาจารย์ (ไม่มี = เปิดลงทะเบียนเองไม่ได้)
+  var QRK = '';
+  try {
+    QRK = new URLSearchParams(location.search).get('k') || '';
+    if (QRK) sessionStorage.setItem('qrk', JSON.stringify({ k: QRK, t: Date.now() }));
+    else { var sk = JSON.parse(sessionStorage.getItem('qrk') || 'null'); if (sk && Date.now() - sk.t < 110000) QRK = sk.k; }
+  } catch (x) {}
   ['input', 'change'].forEach(function (t) { document.addEventListener(t, function () { touched = true; }, true); });
   var $ = function (id) { return document.getElementById(id); };
   var inGas = !!(window.google && google.script && google.script.run);
@@ -469,7 +476,7 @@
     $('reportLink').href = SITE + 'report.html' + (cfg.id ? '?e=' + encodeURIComponent(cfg.id) : '');
 
     var cpParam = ''; try { cpParam = new URLSearchParams(location.search).get('cp') || ''; } catch (x) {}
-    var cp = cfg.activeCp || (cpParam && (cfg.checkpoints || []).filter(function (c) { return c.id === cpParam; })[0]);
+    var cp = QRK ? (cfg.activeCp || (cpParam && (cfg.checkpoints || []).filter(function (c) { return c.id === cpParam; })[0])) : null;
     CPA = cp || null;
     renderHub(cfg, CPA);
     if (CPA) prepCheckin(cfg, CPA);
@@ -536,7 +543,6 @@
     });
     refresh();
     go(currentView());
-    if (wantQr) { wantQr = false; openQr(); }
   }
 
   // ---------- เมนูหลัก / สลับหน้า ----------
@@ -566,15 +572,17 @@
     cps.forEach(function (c, i) {
       var st = now < cpTime(c.start) ? 'before' : now > cpTime(c.end) ? 'after' : 'open';
       var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}:\d{2})$/.exec(c.start) || [];
-      var b = el('button', 'mbtn' + (st === 'open' ? ' hot' : ' off')); b.type = 'button';
+      var canGo = st === 'open' && QRK;
+      var b = el('button', 'mbtn' + (canGo ? ' hot' : ' off')); b.type = 'button';
       b.appendChild(el('span', 'mi', CI_ICONS[c.id] || String(i + 1)));
       var tx = el('span'), t = el('b', '', (i + 1) + '. ' + c.name);
-      if (st === 'open') t.appendChild(el('span', 'live', 'กดลงทะเบียน'));
+      if (canGo) t.appendChild(el('span', 'live', 'กดลงทะเบียน'));
+      else if (st === 'open') t.appendChild(el('span', 'live', 'เปิดอยู่'));
       tx.appendChild(t);
       tx.appendChild(el('small', '', (+m[3]) + ' ' + M[+m[2] - 1] + ' ' + (+m[1] + 543) + ' · เปิด ' + m[4] + '–' + String(c.end).slice(11) + ' น.' +
-        (st === 'before' ? ' · ยังไม่ถึงเวลา' : st === 'after' ? ' · ปิดแล้ว' : '')));
+        (st === 'before' ? ' · ยังไม่ถึงเวลา' : st === 'after' ? ' · ปิดแล้ว' : canGo ? '' : ' · 📷 สแกน QR จากอาจารย์ที่จุดลงทะเบียน')));
       b.appendChild(tx);
-      if (st === 'open') b.onclick = function () { CPA = c; prepCheckin(CFG, c); VIEW = 'ci'; go('ci'); };
+      if (canGo) b.onclick = function () { CPA = c; prepCheckin(CFG, c); VIEW = 'ci'; go('ci'); };
       box.appendChild(b);
     });
   }
@@ -682,7 +690,7 @@
     $('mStaff').href = SITE + 'staff.html' + q;
     $('mReport').href = SITE + 'report.html' + (cfg.id ? '?e=' + encodeURIComponent(cfg.id) : '');
     $('mAdmin').href = SITE + 'admin.html';
-    $('mQr').onclick = openQr;
+    $('mQr').href = SITE + 'staff.html' + q + '#qr';
   }
 
   // ---------- ลงทะเบียนวันงาน (QR เดียว ใช้ได้ทุกจุด) ----------
@@ -700,7 +708,7 @@
   function ciSubmit(id) {
     $('ciErr').textContent = '';
     var btns = document.querySelectorAll('#ciArea .btn'); btns.forEach(function (b) { b.disabled = true; });
-    var data = { e: CFG.id, cp: CI.id, phone: id.phone, row: id.row, sid: id.sid, last4: id.last4, dev: devId() };
+    var data = { e: CFG.id, cp: CI.id, phone: id.phone, row: id.row, sid: id.sid, last4: id.last4, dev: devId(), k: QRK };
     var p = inGas
       ? new Promise(function (res, rej) { google.script.run.withSuccessHandler(res).withFailureHandler(rej).checkin(data); })
       : fetch(WEB_APP_URL, { method: 'POST', body: JSON.stringify(Object.assign({ action: 'checkin' }, data)) })
@@ -726,7 +734,7 @@
   }
   $('ciGo').addEventListener('click', function () { ciSubmit(JSON.parse(store(ciKey()) || '{}')); });
   function lookup(phone) {
-    return apiCall('lookup', { e: CFG.id, phone: phone }, function (r) { r.lookupPhone(CFG.id, phone); });
+    return apiCall('lookup', { e: CFG.id, phone: phone, k: QRK }, function (r) { r.lookupPhone(CFG.id, phone, QRK); });
   }
   $('ciFind').addEventListener('click', function () {
     var ph = $('ciPhone').value.replace(/\D/g, ''), box = $('ciFound'), btn = this;
