@@ -55,7 +55,16 @@
   .link input{font-size:13px}
   .actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px;padding-top:14px;border-top:1px solid var(--bd);flex-wrap:wrap}
   h3{font-size:15px;margin:18px 0 8px}
-  @media (max-width:860px){.lay{grid-template-columns:1fr}.bankr,.travr{grid-template-columns:1fr 1fr}}
+  @media (max-width:860px){.lay{grid-template-columns:1fr}.bankr,.travr,.cpr{grid-template-columns:1fr 1fr}}
+  @media (max-width:640px){
+    .wrap{padding:10px}h1{font-size:17px}
+    .tabs{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;position:sticky;top:0;background:#fff;z-index:3}
+    .tabs button{flex:none}
+    .bankr,.travr,.cpr{grid-template-columns:1fr}
+    .actions{position:sticky;bottom:0;background:#fff;margin:14px -18px -18px;padding:10px 18px;border-radius:0 0 14px 14px}
+    .actions button{flex:1}
+    #evList{display:flex;gap:8px;overflow-x:auto}#evList .ev{flex:none;min-width:200px;margin:0}
+  }
 </style>
 </head>
 <body>
@@ -84,13 +93,14 @@
 
       <div class="card" id="editor">
         <div class="tabs" id="tabs">
-          <button data-t="info" class="on">ข้อมูลงาน</button>
-          <button data-t="fee">ค่าใช้จ่าย</button>
-          <button data-t="bank">บัญชีธนาคาร</button>
-          <button data-t="fac">คณะ / สาขา / รุ่น</button>
-          <button data-t="sec">หัวข้อในฟอร์ม</button>
-          <button data-t="cp">จุดเช็คชื่อ</button>
-          <button data-t="link">ลิงก์</button>
+          <button data-t="info" class="on">1. ข้อมูลงาน</button>
+          <button data-t="fee">2. ค่าใช้จ่าย</button>
+          <button data-t="bank">3. บัญชีธนาคาร</button>
+          <button data-t="fac">4. คณะ / สาขา / รุ่น</button>
+          <button data-t="sec">5. หัวข้อในฟอร์ม</button>
+          <button data-t="cp">6. จุดเช็คชื่อ</button>
+          <button data-t="ev">7. แบบประเมิน</button>
+          <button data-t="link">8. ลิงก์</button>
         </div>
 
         <div data-p="info">
@@ -160,6 +170,18 @@
           <div class="rows" id="cpRows"></div>
           <button class="b2" id="addCp">＋ เพิ่มจุด</button>
           <div class="hint" style="margin-top:10px">แก้ชื่อ/เวลาได้ตลอด ถ้าเปลี่ยน "รหัสจุด" ป้าย QR เดิมจะใช้ไม่ได้ ต้องพิมพ์ใหม่</div>
+        </div>
+
+        <div data-p="ev" class="hide">
+          <div class="g2">
+            <div><label class="l">เปิดรับแบบประเมิน</label><input type="datetime-local" id="ev_start"></div>
+            <div><label class="l">ปิดรับแบบประเมิน</label><input type="datetime-local" id="ev_end"></div>
+          </div>
+          <label class="l" style="margin-top:12px">ข้อคำถาม (ให้คะแนน 1–5)</label>
+          <textarea id="ev_items" style="min-height:260px"></textarea>
+          <div class="hint">1 บรรทัด = 1 ข้อ · บรรทัดที่ขึ้นต้นด้วย <b>#</b> = หัวข้อด้าน เช่น <b># ด้านสถานที่</b> · ถ้าแก้ข้อความของข้อเดิมหลังมีคนตอบแล้ว ข้อนั้นจะนับเป็นข้อใหม่</div>
+          <label class="l" style="margin-top:12px">คำถามปลายเปิด (1 บรรทัด = 1 ข้อ)</label>
+          <textarea id="ev_cm" style="min-height:70px"></textarea>
         </div>
 
         <div data-p="link" class="hide">
@@ -294,6 +316,9 @@
     $('f_shirtNote').value = (ev.shirt && ev.shirt.note) || '';
     $('f_sizes').value = ((ev.shirt && ev.shirt.sizes) || []).join(', ');
     $('cpRows').innerHTML = ''; (ev.checkpoints || []).forEach(cpRow);
+    var E = ev.evaluation || {};
+    $('ev_start').value = E.start || ''; $('ev_end').value = E.end || '';
+    $('ev_items').value = (E.items || []).join('\n'); $('ev_cm').value = (E.comments || []).join('\n');
     renderLinks(ev.id);
   }
   function split(s) { return String(s || '').split(/[,\n]/).map(function (x) { return x.trim(); }).filter(String); }
@@ -319,7 +344,10 @@
                   payment: $('s_payment').checked, payDate: $('s_payDate').checked, slip: $('s_slip').checked },
       travel: { note: $('f_travelNote').value, options: rows('travelRows') },
       shirt: { note: $('f_shirtNote').value, sizes: split($('f_sizes').value) },
-      checkpoints: rows('cpRows')
+      checkpoints: rows('cpRows'),
+      evaluation: { start: $('ev_start').value, end: $('ev_end').value,
+        items: $('ev_items').value.split('\n').map(function (x) { return x.trim(); }).filter(String),
+        comments: $('ev_cm').value.split('\n').map(function (x) { return x.trim(); }).filter(String) }
     };
   }
 

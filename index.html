@@ -108,6 +108,42 @@
     .btn{min-width:0;padding:14px 18px}.bar .amt b{font-size:20px}
   }
   .bk.kbank{background:#138F2D}.bk.scb{background:#4E2A84}.bk.bay{background:#D4A106}.bk.kkp{background:#594F9F}.bk.other{background:#64748B}
+  .menu{display:grid;gap:10px}
+  .mbtn{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:16px;border-radius:14px;border:1.5px solid var(--bd);background:#fff;font:inherit;color:var(--tx);cursor:pointer;text-decoration:none;transition:border-color .15s,transform .05s}
+  .mbtn:hover{border-color:var(--c2)}.mbtn:active{transform:scale(.99)}
+  .mbtn .mi{flex:none;width:52px;height:52px;border-radius:14px;display:grid;place-items:center;font-size:26px;background:var(--soft)}
+  .mbtn b{display:block;font-size:17px}
+  .mbtn small{display:block;color:var(--mut);font-size:13.5px;line-height:1.4}
+  .mbtn.hot{border-color:var(--ok);background:#f2fbf6}.mbtn.hot .mi{background:#e3f5ec}
+  .mbtn.off{opacity:.55;cursor:default}
+  .mbtn.sm{padding:11px 14px}.mbtn.sm .mi{width:40px;height:40px;font-size:20px;border-radius:10px;background:#f1f3f6}.mbtn.sm b{font-size:15px}
+  .live{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:99px;background:var(--ok);color:#fff;font-size:11.5px;font-weight:700;vertical-align:2px}
+  .sec-h{font-size:14px;font-weight:700;color:var(--mut);margin:4px 2px 8px}
+  .back{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:99px;padding:3px 12px;font:inherit;font-size:13px;cursor:pointer;margin-bottom:10px;position:relative}
+  .lk{margin:0 0 14px;padding:12px 0;border-bottom:1px solid #edf1f6}
+  .lk:last-child{border-bottom:0}
+  .lk .q{font-size:15.5px;margin-bottom:8px}
+  .lk .q b{color:var(--c);margin-right:4px}
+  .lk.miss .q{color:var(--err)}
+  .sc{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+  .sc button{border:1.5px solid var(--bd);background:#fff;border-radius:10px;padding:8px 0;font:inherit;cursor:pointer;line-height:1.15;color:var(--tx)}
+  .sc button b{display:block;font-size:20px}
+  .sc button small{font-size:10.5px;color:var(--mut)}
+  .sc button.on{background:var(--c);border-color:var(--c);color:#fff}.sc button.on small{color:#dce8f8}
+  .evsec{font-weight:700;color:var(--c);font-size:16px;margin:18px 0 4px;padding-top:6px;border-top:2px solid var(--soft)}
+  .ci h2{justify-content:center}
+  .ci .cpn{font-size:22px;font-weight:700;color:var(--c);text-align:center;margin:4px 0}
+  .ci .when{text-align:center;color:var(--mut);font-size:14px}
+  .ci input{font-size:20px!important;letter-spacing:1px;text-align:center}
+  .ci .big{width:100%;margin-top:16px;font-size:19px;padding:16px}
+  .ci .who{text-align:center;font-size:20px;font-weight:700;margin:12px 0 0}
+  .lnk{background:none;border:0;color:var(--mut);text-decoration:underline;font:inherit;font-size:14px;cursor:pointer;display:block;margin:12px auto 0}
+  .cires{text-align:center;padding:26px 16px}
+  .cires .ic{width:96px;height:96px;font-size:52px}
+  .cires.warn .ic{background:#fff3de;color:#b26a00}
+  .cires .nm{font-size:22px;font-weight:700;margin:8px 0 0}
+  .cires .st{display:inline-block;margin-top:10px;padding:4px 14px;border-radius:99px;font-weight:700;background:#e3f5ec;color:var(--ok)}
+  .cires.warn .st{background:#fff3de;color:#b26a00}
   .loading{text-align:center;padding:48px 20px;color:var(--mut)}
   .spin{width:34px;height:34px;border:3px solid var(--soft);border-top-color:var(--c);border-radius:50%;margin:0 auto 12px;animation:sp 1s linear infinite}
   @keyframes sp{to{transform:rotate(360deg)}}
@@ -115,9 +151,85 @@
 </head>
 <body>
 <div class="wrap">
-  <div id="loading" class="card loading"><div class="spin"></div>กำลังโหลดแบบฟอร์ม…</div>
+  <div id="loading" class="card loading"><div class="spin"></div>กำลังโหลด…</div>
+
+  <!-- เมนูหลัก -->
+  <div id="hubArea" class="hide">
+    <div class="hero">
+      <span class="badge" id="hubBadge"></span>
+      <h1 id="hubTitle"></h1>
+      <p id="hubDate"></p>
+    </div>
+    <div class="card">
+      <div class="sec-h">🎓 สำหรับนักศึกษา</div>
+      <div class="menu">
+        <button class="mbtn" id="mForm" type="button"><span class="mi">📝</span><span><b>กรอกแบบสำรวจ</b><small id="mFormSub">ยืนยันเข้าร่วม / ไม่เข้าร่วม และแนบสลิป</small></span></button>
+      </div>
+      <div class="sec-h" style="margin-top:16px">✅ ลงทะเบียนวันงาน <span style="font-weight:400">(กดได้เมื่อถึงเวลา · เปิดก่อนเวลา 30 นาที)</span></div>
+      <div class="menu" id="mCiList"></div>
+      <div class="sec-h" style="margin-top:16px">⭐ หลังจบงาน</div>
+      <div class="menu"><button class="mbtn off" id="mEv" type="button"><span class="mi">⭐</span><span><b id="mEvT">4. แบบประเมินความพึงพอใจ</b><small id="mEvSub"></small></span></button></div>
+    </div>
+    <div class="card">
+      <div class="sec-h">🔐 สำหรับเจ้าหน้าที่ (ต้องใช้รหัสผ่าน)</div>
+      <div class="menu">
+        <a class="mbtn sm" id="mStaff" target="_blank" rel="noopener"><span class="mi">📋</span><span><b>เช็คชื่อวันงาน</b><small>ยอดแต่ละจุด · คนที่ยังไม่มา · จัดคันรถ · พิมพ์ป้าย QR</small></span></a>
+        <a class="mbtn sm" id="mReport" target="_blank" rel="noopener"><span class="mi">📊</span><span><b>รายงานสรุป</b><small>รายชื่อทั้งหมด · สลิป · ดาวน์โหลด Excel</small></span></a>
+        <a class="mbtn sm" id="mAdmin" target="_blank" rel="noopener"><span class="mi">🛠️</span><span><b>หลังบ้าน</b><small>แก้ข้อมูลกิจกรรม ค่าใช้จ่าย บัญชี เวลาลงทะเบียน</small></span></a>
+      </div>
+    </div>
+  </div>
+
+  <!-- แบบประเมินความพึงพอใจ -->
+  <div id="evArea" class="hide">
+    <div class="hero"><button type="button" class="back" data-go="hub">← เมนูหลัก</button><br><span class="badge">แบบประเมินความพึงพอใจ</span><h1 id="evTitle"></h1>
+      <p>ให้คะแนน 1–5 (5 = มากที่สุด) · ตอบได้คนละ 1 ครั้ง</p></div>
+    <div class="card" id="evIdCard">
+      <h2><span class="num">1</span>ยืนยันตัวตน</h2>
+      <div id="evWho" class="hide"><div class="sub">ทำแบบประเมินในชื่อ</div><div style="font-size:18px;font-weight:700" id="evWhoName"></div>
+        <button class="lnk" id="evNotMe" type="button" style="margin:6px 0 0">ไม่ใช่ฉัน / เปลี่ยนคน</button></div>
+      <div id="evIdForm">
+        <div class="grid2">
+          <div><label class="t req" for="evSid">รหัสนักศึกษา</label><input type="text" id="evSid" inputmode="numeric" maxlength="20" autocomplete="off"></div>
+          <div><label class="t req" for="evL4">เบอร์โทร 4 ตัวท้าย</label><input type="text" id="evL4" inputmode="numeric" maxlength="4" autocomplete="off"></div>
+        </div>
+      </div>
+    </div>
+    <div class="card"><h2><span class="num">2</span>ระดับความพึงพอใจ</h2><div id="evItems"></div></div>
+    <div class="card"><h2><span class="num">3</span>ความคิดเห็นเพิ่มเติม</h2><div id="evCm"></div></div>
+    <div class="err" id="evErr"></div>
+    <button class="btn" id="evSend" type="button" style="width:100%;margin-bottom:24px">ส่งแบบประเมิน</button>
+  </div>
+  <div id="evDone" class="card done hide"><div class="ic">⭐</div><h2>ขอบคุณที่ทำแบบประเมิน</h2><p class="sub" id="evDoneMsg"></p>
+    <button type="button" class="lnk" data-go="hub">← กลับเมนูหลัก</button></div>
+
+  <!-- โหมดลงทะเบียนวันงาน: แสดงเองอัตโนมัติเมื่อถึงเวลาของจุดลงทะเบียน -->
+  <div id="ciArea" class="hide ci">
+    <div class="hero"><button type="button" class="back" data-go="hub">← เมนูหลัก</button><br><span class="badge">ลงทะเบียนวันงาน</span><h1 id="ciTitle"></h1></div>
+    <div class="card" id="ciCard">
+      <div class="sub" style="text-align:center">จุดลงทะเบียน</div>
+      <div class="cpn" id="ciCp"></div>
+      <div class="when" id="ciWhen"></div>
+      <div id="ciWho" class="hide">
+        <div class="who" id="ciWhoName"></div>
+        <button class="btn big" id="ciGo" type="button">✅ ยืนยันลงทะเบียน</button>
+        <button class="lnk" id="ciNotMe" type="button">ไม่ใช่ฉัน / เปลี่ยนคน</button>
+      </div>
+      <div id="ciForm" class="hide">
+        <label class="t" for="ciSid">รหัสนักศึกษา <small style="font-weight:400;color:var(--mut)">(ตามที่กรอกตอนสมัคร ไม่ทราบใส่ 000)</small></label>
+        <input type="text" id="ciSid" inputmode="numeric" maxlength="20" autocomplete="off">
+        <label class="t" for="ciL4">เบอร์โทรศัพท์ 4 ตัวท้าย</label>
+        <input type="text" id="ciL4" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="เช่น 5678">
+        <button class="btn big" id="ciSend" type="button">✅ ลงทะเบียน</button>
+        <p class="hint" style="text-align:center">ครั้งแรกครั้งเดียว ครั้งต่อไปกดปุ่มเดียว</p>
+      </div>
+      <div class="err" id="ciErr"></div>
+    </div>
+    <div class="card cires hide" id="ciRes"></div>
+  </div>
 
   <div id="closedArea" class="card done hide">
+    <button type="button" class="lnk" data-go="hub" style="margin:0 auto 10px">← เมนูหลัก</button>
     <div class="ic" style="background:#fdecea;color:var(--err)">!</div>
     <h2 id="closedTitle">ปิดรับแบบสำรวจแล้ว</h2>
     <p class="sub" id="closedMsg"></p>
@@ -125,6 +237,7 @@
 
   <form id="formArea" class="hide" novalidate autocomplete="on">
     <div class="hero">
+      <button type="button" class="back" data-go="hub">← เมนูหลัก</button><br>
       <span class="badge" id="hBadge"></span>
       <h1 id="hTitle"></h1>
       <p>กรุณากรอกข้อมูลให้ครบถ้วน ช่องที่มี <span style="color:#ffd2cc">*</span> จำเป็นต้องกรอก</p>
@@ -255,6 +368,7 @@
     <h2>ส่งแบบสำรวจเรียบร้อยแล้ว</h2>
     <div id="doneTotal" class="total"></div>
     <p id="doneMsg" class="sub"></p>
+    <button type="button" class="lnk" onclick="location.reload()">← กลับเมนูหลัก</button>
   </div>
 </div>
 
@@ -322,13 +436,17 @@
     show('loading', false);
     $('reportLink').href = SITE + 'report.html' + (cfg.id ? '?e=' + encodeURIComponent(cfg.id) : '');
 
+    var cpParam = ''; try { cpParam = new URLSearchParams(location.search).get('cp') || ''; } catch (x) {}
+    var cp = cfg.activeCp || (cpParam && (cfg.checkpoints || []).filter(function (c) { return c.id === cpParam; })[0]);
+    CPA = cp || null;
+    renderHub(cfg, CPA);
+    if (CPA) prepCheckin(cfg, CPA);
+
     if (!cfg.open) {
-      show('formArea', false); show('bar', false); show('closedArea', true);
       $('closedTitle').textContent = cfg.status === 'draft' ? 'ยังไม่เปิดรับแบบสำรวจ' : 'ปิดรับแบบสำรวจแล้ว';
       $('closedMsg').textContent = (cfg.title || '') + (cfg.org ? ' ' + cfg.org : '');
-      return;
+      return go(currentView());
     }
-    show('closedArea', false); show('formArea', true); show('bar', true);
 
     $('hBadge').textContent = cfg.badge || ''; show('hBadge', !!cfg.badge);
     $('hTitle').textContent = cfg.title || '';
@@ -367,7 +485,7 @@
     // เสื้อ
     show('secShirt', !!S.shirt);
     $('shirtNote').textContent = (cfg.shirt && cfg.shirt.note) || ''; show('shirtNote', !!(cfg.shirt && cfg.shirt.note));
-    $('shirtBuy').textContent = +F.shirt ? 'ต้องการสั่งซื้อ ราคาตัวละ ' + fmt(F.shirt) + ' บาท' : 'ขอรับเสื้อสถาบัน (ไม่มีค่าใช้จ่าย)';
+    $('shirtBuy').textContent = +F.shirt ? 'ต้องการสั่งซื้อ ราคาตัวละ ' + fmt(F.shirt) + ' บาท' : 'ต้องการรับเสื้อ (ฟรี ไม่มีค่าใช้จ่าย)';
     var sz = $('size'); sz.innerHTML = '';
     var s0 = el('option', '', '-- เลือกไซส์ --'); s0.value = ''; sz.appendChild(s0);
     ((cfg.shirt && cfg.shirt.sizes) || []).forEach(function (z) { var o = el('option', '', z); o.value = z; sz.appendChild(o); });
@@ -385,7 +503,185 @@
       if (!s.classList.contains('hide')) s.querySelector('.num').textContent = ++n;
     });
     refresh();
+    go(currentView());
   }
+
+  // ---------- เมนูหลัก / สลับหน้า ----------
+  var CPA = null, VIEW = 'auto';
+  try { VIEW = new URLSearchParams(location.search).get('v') || 'auto'; } catch (x) {}
+  function currentView() { return VIEW === 'auto' ? (CPA ? 'ci' : 'hub') : VIEW; }
+  function go(v) {
+    ['hubArea', 'ciArea', 'formArea', 'bar', 'closedArea', 'evArea', 'evDone'].forEach(function (id) { show(id, false); });
+    if (v === 'ci' && CPA) show('ciArea', true);
+    else if (v === 'ev' && CFG && CFG.evaluation) { show('evArea', true); loadEval(); }
+    else if (v === 'form') { if (CFG && CFG.open) { show('formArea', true); show('bar', true); } else show('closedArea', true); }
+    else show('hubArea', true);
+    window.scrollTo(0, 0);
+  }
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest && e.target.closest('[data-go]');
+    if (t) { VIEW = t.dataset.go; go(VIEW); }
+  });
+  // ปุ่มลงทะเบียน 1 ปุ่มต่อ 1 จุด กดได้เฉพาะช่วงเวลาของจุดนั้น (อัปเดตเองทุก 30 วินาที)
+  var CI_ICONS = { van: '🚐', docs: '📄', room: '🏛️' };
+  function cpTime(s) { return new Date(s + ':00+07:00'); }
+  function renderCiButtons() {
+    var box = $('mCiList'); if (!box || !CFG) return; box.innerHTML = '';
+    var M = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'], now = new Date();
+    var cps = CFG.checkpoints || [];
+    if (!cps.length) { box.appendChild(el('div', 'sub', 'ยังไม่มีกำหนดการลงทะเบียน')); return; }
+    cps.forEach(function (c, i) {
+      var st = now < cpTime(c.start) ? 'before' : now > cpTime(c.end) ? 'after' : 'open';
+      var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}:\d{2})$/.exec(c.start) || [];
+      var b = el('button', 'mbtn' + (st === 'open' ? ' hot' : ' off')); b.type = 'button';
+      b.appendChild(el('span', 'mi', CI_ICONS[c.id] || String(i + 1)));
+      var tx = el('span'), t = el('b', '', (i + 1) + '. ' + c.name);
+      if (st === 'open') t.appendChild(el('span', 'live', 'กดลงทะเบียน'));
+      tx.appendChild(t);
+      tx.appendChild(el('small', '', (+m[3]) + ' ' + M[+m[2] - 1] + ' ' + (+m[1] + 543) + ' · เปิด ' + m[4] + '–' + String(c.end).slice(11) + ' น.' +
+        (st === 'before' ? ' · ยังไม่ถึงเวลา' : st === 'after' ? ' · ปิดแล้ว' : '')));
+      b.appendChild(tx);
+      if (st === 'open') b.onclick = function () { CPA = c; prepCheckin(CFG, c); VIEW = 'ci'; go('ci'); };
+      box.appendChild(b);
+    });
+  }
+  setInterval(function () { if (!$('hubArea').classList.contains('hide')) { renderCiButtons(); renderEvButton(); } }, 30000);
+
+  // ---------- แบบประเมิน ----------
+  var EVQ = null, EVA = {};
+  function renderEvButton() {
+    var E = CFG && CFG.evaluation, b = $('mEv'); if (!b) return;
+    if (!E) { b.parentNode.parentNode && (b.style.display = 'none'); return; }
+    var now = new Date(), st = now < cpTime(E.start) ? 'before' : now > cpTime(E.end) ? 'after' : 'open';
+    var M = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+    var f = function (x) { var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}:\d{2})$/.exec(x) || []; return (+m[3]) + ' ' + M[+m[2] - 1] + ' ' + m[4]; };
+    b.classList.toggle('hot', st === 'open'); b.classList.toggle('off', st !== 'open');
+    $('mEvT').textContent = '4. แบบประเมินความพึงพอใจ';
+    if (st === 'open') $('mEvT').appendChild(el('span', 'live', 'กดทำแบบประเมิน'));
+    $('mEvSub').textContent = 'เปิด ' + f(E.start) + ' – ' + f(E.end) + ' น.' + (st === 'before' ? ' · ยังไม่ถึงเวลา' : st === 'after' ? ' · ปิดแล้ว' : '');
+    b.onclick = st === 'open' ? function () { VIEW = 'ev'; go('ev'); } : null;
+  }
+  function apiCall(action, data, gasFn) {
+    if (inGas) return new Promise(function (res, rej) { var r = google.script.run.withSuccessHandler(res).withFailureHandler(rej); gasFn(r); });
+    return fetch(WEB_APP_URL, { method: 'POST', body: JSON.stringify(Object.assign({ action: action }, data)) })
+      .then(function (r) { return r.json(); }, function () { throw new Error('เชื่อมต่อไม่ได้ กรุณาตรวจสอบอินเทอร์เน็ต'); })
+      .then(function (r) { if (!r.ok) throw new Error(r.error || 'เกิดข้อผิดพลาด'); return r; });
+  }
+  var evLoading = false;
+  function loadEval() {
+    $('evTitle').textContent = CFG.title || '';
+    var saved = null; try { saved = JSON.parse(store(ciKey()) || 'null'); } catch (x) {}
+    show('evWho', !!(saved && saved.sid)); show('evIdForm', !(saved && saved.sid));
+    if (saved && saved.sid) $('evWhoName').textContent = saved.name || saved.sid;
+    if (EVQ || evLoading) return;
+    evLoading = true;
+    $('evItems').innerHTML = '<div class="spin"></div>';
+    apiCall('evalinfo', { e: CFG.id }, function (r) { r.evalInfo(CFG.id); }).then(function (r) {
+      EVQ = r; var box = $('evItems'), n = 0; box.innerHTML = '';
+      var LBL = ['น้อยที่สุด', 'น้อย', 'ปานกลาง', 'มาก', 'มากที่สุด'];
+      r.items.forEach(function (t) {
+        if (t.charAt(0) === '#') { box.appendChild(el('div', 'evsec', t.replace(/^#\s*/, ''))); return; }
+        var idx = n++, wrap = el('div', 'lk'); wrap.id = 'lk' + idx;
+        var q = el('div', 'q'); q.appendChild(el('b', '', (idx + 1) + '.')); q.appendChild(document.createTextNode(t)); wrap.appendChild(q);
+        var sc = el('div', 'sc');
+        [1, 2, 3, 4, 5].forEach(function (v) {
+          var b = el('button'); b.type = 'button'; b.appendChild(el('b', '', String(v))); b.appendChild(el('small', '', LBL[v - 1]));
+          b.onclick = function () { EVA[idx] = v; wrap.classList.remove('miss'); sc.querySelectorAll('button').forEach(function (x) { x.classList.toggle('on', x === b); }); };
+          sc.appendChild(b);
+        });
+        wrap.appendChild(sc); box.appendChild(wrap);
+      });
+      var cm = $('evCm'); cm.innerHTML = '';
+      (r.comments || []).forEach(function (c, i) { cm.appendChild(el('label', 't', c)); var ta = el('textarea'); ta.id = 'evc' + i; ta.maxLength = 1000; cm.appendChild(ta); });
+    }).catch(function (e) { evLoading = false; $('evItems').innerHTML = ''; $('evItems').appendChild(el('div', 'err', e.message)); });
+  }
+  $('evNotMe').addEventListener('click', function () { show('evWho', false); show('evIdForm', true); });
+  $('evSend').addEventListener('click', function () {
+    if (!EVQ) return;
+    var saved = null; try { saved = JSON.parse(store(ciKey()) || 'null'); } catch (x) {}
+    var useSaved = saved && saved.sid && $('evIdForm').classList.contains('hide');
+    var sid = useSaved ? saved.sid : $('evSid').value.trim(), l4 = useSaved ? saved.last4 : $('evL4').value.replace(/\D/g, '');
+    $('evErr').textContent = '';
+    if (!sid || l4.length !== 4) { $('evErr').textContent = 'กรุณากรอกรหัสนักศึกษา และเบอร์โทร 4 ตัวท้าย'; $('evIdCard').scrollIntoView({ behavior: 'smooth' }); return; }
+    var total = EVQ.items.filter(function (t) { return t.charAt(0) !== '#'; }).length, miss = [];
+    for (var i = 0; i < total; i++) if (!EVA[i]) { miss.push(i); $('lk' + i).classList.add('miss'); }
+    if (miss.length) { $('evErr').textContent = 'ยังไม่ได้ให้คะแนน ' + miss.length + ' ข้อ (ข้อ ' + miss.map(function (x) { return x + 1; }).join(', ') + ')'; $('lk' + miss[0]).scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
+    var comments = (EVQ.comments || []).map(function (c, i) { return $('evc' + i).value; });
+    var data = { e: CFG.id, sid: sid, last4: l4, answers: EVA, comments: comments };
+    var btn = $('evSend'); btn.disabled = true; btn.textContent = 'กำลังส่ง…';
+    apiCall('evalsubmit', data, function (r) { r.evalSubmit(data); }).then(function (r) {
+      store(ciKey(), JSON.stringify({ sid: sid, last4: l4, name: r.name }));
+      show('evArea', false); show('evDone', true);
+      $('evDoneMsg').textContent = r.already ? r.name + ' ทำแบบประเมินไปแล้ว (บันทึกครั้งแรกไว้)' : r.name + ' · บันทึกแบบประเมินเรียบร้อยแล้ว';
+      window.scrollTo(0, 0);
+    }).catch(function (e) { $('evErr').textContent = e.message; btn.disabled = false; btn.textContent = 'ส่งแบบประเมิน'; });
+  });
+
+  function renderHub(cfg, cp) {
+    var q = cfg.id && cfg.id !== 'seminar69' ? '?e=' + encodeURIComponent(cfg.id) : '';
+    $('hubBadge').textContent = cfg.badge || ''; show('hubBadge', !!cfg.badge);
+    $('hubTitle').textContent = cfg.title || '';
+    if (cfg.org) { $('hubTitle').appendChild(document.createElement('br')); $('hubTitle').appendChild(document.createTextNode(cfg.org)); }
+    $('hubDate').textContent = cfg.dateText ? '📅 ' + cfg.dateText : '';
+    $('mFormSub').textContent = cfg.open ? 'ยืนยันเข้าร่วม / ไม่เข้าร่วม และแนบสลิป' : (cfg.status === 'draft' ? 'ยังไม่เปิดรับ' : 'ปิดรับแบบสำรวจแล้ว');
+    $('mForm').classList.toggle('off', !cfg.open);
+    $('mForm').onclick = function () { VIEW = 'form'; go('form'); };
+    var M = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+    var tf = function (c) { var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}:\d{2})$/.exec(c.start) || []; return (+m[3]) + ' ' + M[+m[2] - 1] + ' ' + m[4] + '–' + String(c.end).slice(11); };
+    renderCiButtons();
+    renderEvButton();
+    $('mStaff').href = SITE + 'staff.html' + q;
+    $('mReport').href = SITE + 'report.html' + (cfg.id ? '?e=' + encodeURIComponent(cfg.id) : '');
+    $('mAdmin').href = SITE + 'admin.html';
+  }
+
+  // ---------- ลงทะเบียนวันงาน (QR เดียว ใช้ได้ทุกจุด) ----------
+  var CI = null;
+  function ciKey() { return 'ci_' + ((CFG && CFG.id) || 'default'); }
+  function prepCheckin(cfg, cp) {
+    CI = cp;
+    $('ciTitle').textContent = cfg.title || '';
+    $('ciCp').textContent = cp.name;
+    $('ciWhen').textContent = 'เปิดลงทะเบียนถึง ' + String(cp.end).slice(11) + ' น.' + (cp.due ? ' (ตามกำหนดการ ' + cp.due + ' น.)' : '');
+    var saved = null; try { saved = JSON.parse(store(ciKey()) || 'null'); } catch (x) {}
+    if (saved && saved.sid) { $('ciWhoName').textContent = saved.name || saved.sid; show('ciWho', true); show('ciForm', false); }
+    else { show('ciWho', false); show('ciForm', true); }
+  }
+  function ciSubmit(sid, l4) {
+    $('ciErr').textContent = '';
+    [$('ciGo'), $('ciSend')].forEach(function (b) { b.disabled = true; });
+    var data = { e: CFG.id, cp: CI.id, sid: sid, last4: l4 };
+    var p = inGas
+      ? new Promise(function (res, rej) { google.script.run.withSuccessHandler(res).withFailureHandler(rej).checkin(data); })
+      : fetch(WEB_APP_URL, { method: 'POST', body: JSON.stringify(Object.assign({ action: 'checkin' }, data)) })
+          .then(function (r) { return r.json(); }, function () { throw new Error('เชื่อมต่อไม่ได้ กรุณาตรวจสอบอินเทอร์เน็ต'); })
+          .then(function (r) { if (!r.ok) throw new Error(r.error || 'ลงทะเบียนไม่สำเร็จ'); return r; });
+    p.then(function (r) {
+      store(ciKey(), JSON.stringify({ sid: sid, last4: l4, name: r.name }));
+      var warn = /สาย|เพิ่ม/.test(r.status || ''), c = $('ciRes');
+      c.className = 'card cires done' + (warn ? ' warn' : ''); c.innerHTML = '';
+      c.appendChild(el('div', 'ic', r.already ? '✓' : warn ? '!' : '✓'));
+      c.appendChild(el('h2', '', r.already ? 'ลงทะเบียนไว้แล้ว' : 'ลงทะเบียนสำเร็จ'));
+      c.appendChild(el('div', 'sub', r.cp));
+      c.appendChild(el('div', 'nm', r.name));
+      c.appendChild(el('div', 'sub', (r.already ? 'เมื่อ ' : 'เวลา ') + r.time));
+      if (r.status) c.appendChild(el('div', 'st', r.status));
+      if (r.van) c.appendChild(el('div', 'total', '🚐 ' + r.van));
+      c.appendChild(el('p', 'sub', /เพิ่ม/.test(r.status || '') ? 'ระบบแจ้งเจ้าหน้าที่แล้ว กรุณาแสดงหน้าจอนี้กับเจ้าหน้าที่' : 'แสดงหน้าจอนี้กับเจ้าหน้าที่ได้'));
+      show('ciCard', false); show('ciRes', true);
+    }).catch(function (e) {
+      $('ciErr').textContent = (e && e.message) || 'ลงทะเบียนไม่สำเร็จ';
+      [$('ciGo'), $('ciSend')].forEach(function (b) { b.disabled = false; });
+    });
+  }
+  $('ciGo').addEventListener('click', function () { var s = JSON.parse(store(ciKey()) || '{}'); ciSubmit(s.sid, s.last4); });
+  $('ciNotMe').addEventListener('click', function () { try { localStorage.removeItem(ciKey()); } catch (x) {} show('ciWho', false); show('ciForm', true); });
+  $('ciSend').addEventListener('click', function () {
+    var sid = $('ciSid').value.trim(), l4 = $('ciL4').value.replace(/\D/g, '');
+    if (!sid) { $('ciErr').textContent = 'กรุณากรอกรหัสนักศึกษา'; return $('ciSid').focus(); }
+    if (l4.length !== 4) { $('ciErr').textContent = 'กรุณากรอกเบอร์โทร 4 ตัวท้าย'; return $('ciL4').focus(); }
+    ciSubmit(sid, l4);
+  });
 
   function renderBanks(banks) {
     var box = $('bankList'), lastGroup = null; box.innerHTML = '';
