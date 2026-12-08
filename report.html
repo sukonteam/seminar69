@@ -65,9 +65,44 @@
     th,td{border:1px solid #999;padding:5px;font-size:11px}
     @page{size:A4 landscape;margin:1cm}
   }
+
+  /* ===== แถบนำทางเจ้าหน้าที่ ===== */
+  .snav{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.92);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+        border-bottom:1px solid #e3e9f2;box-shadow:0 2px 12px rgba(20,50,100,.06);padding:8px max(12px,env(safe-area-inset-left)) 8px max(12px,env(safe-area-inset-right))}
+  .snav-in{max-width:1100px;margin:0 auto;display:flex;align-items:center;gap:10px}
+  .snav a{text-decoration:none;font-family:inherit;-webkit-tap-highlight-color:transparent}
+  .snav-home{display:inline-flex;align-items:center;gap:6px;flex:none;padding:8px 14px 8px 10px;border-radius:999px;
+        background:linear-gradient(135deg,#1e5aa8,#2f7fd6);color:#fff!important;font-weight:700;font-size:14px;box-shadow:0 3px 10px rgba(30,90,168,.28);transition:transform .15s,box-shadow .15s}
+  .snav-home:hover{transform:translateY(-1px);box-shadow:0 5px 14px rgba(30,90,168,.35)}
+  .snav-home:active{transform:scale(.96)}
+  .snav-home svg{width:18px;height:18px}
+  .snav-tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-left:auto;padding:2px}
+  .snav-tabs::-webkit-scrollbar{display:none}
+  .snav-tab{flex:none;display:inline-flex;align-items:center;gap:5px;padding:7px 12px;border-radius:999px;font-size:13.5px;font-weight:600;
+        color:#3c4b61!important;background:#f1f5fb;border:1px solid #e1e8f3;transition:background .15s,color .15s}
+  .snav-tab:hover{background:#e6eefa}
+  .snav-tab.on{background:#eaf2fd;color:#1e5aa8!important;border-color:#9cc0ee;box-shadow:inset 0 0 0 1px #9cc0ee}
+  .snav a:focus-visible{outline:3px solid #f0b429;outline-offset:2px}
+  @media (max-width:560px){.snav-home{padding:8px 12px 8px 8px;font-size:13.5px}.snav-tab .tl{display:none}.snav-tab{padding:7px 11px;font-size:16px}.snav-tab.on .tl{display:inline;font-size:13px}}
+  @media print{.snav{display:none!important}}
 </style>
 </head>
 <body>
+<nav class="snav" aria-label="เมนูเจ้าหน้าที่"><div class="snav-in">
+  <a class="snav-home" id="snavHome" href="./" aria-label="กลับเมนูหลัก"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg><span>เมนูหลัก</span></a>
+  <div class="snav-tabs"><a class="snav-tab" data-p="staff.html" href="staff.html" title="เช็คชื่อ" aria-label="เช็คชื่อ"><span aria-hidden="true">📋</span><span class="tl">เช็คชื่อ</span></a><a class="snav-tab on" data-p="report.html" href="report.html" aria-current="page" title="รายงาน" aria-label="รายงาน"><span aria-hidden="true">📊</span><span class="tl">รายงาน</span></a><a class="snav-tab" data-p="admin.html" href="admin.html" title="หลังบ้าน" aria-label="หลังบ้าน"><span aria-hidden="true">⚙️</span><span class="tl">หลังบ้าน</span></a></div>
+</div></nav>
+<script>
+  (function () { // ลิงก์ไปหน้าเมนูหลัก/หน้าเจ้าหน้าที่อื่น (คงกิจกรรม ?e= เดิม · ใน Apps Script เปิดเต็มหน้าต่าง)
+    var S = 'https://sukonteam.github.io/seminar69/', e = '';
+    try { e = new URLSearchParams(location.search).get('e') || ''; } catch (x) {}
+    var q = e ? '?e=' + encodeURIComponent(e) : '';
+    var inGas = !/github\.io$/.test(location.hostname);
+    document.getElementById('snavHome').href = S + q;
+    Array.prototype.forEach.call(document.querySelectorAll('.snav-tab'), function (a) { a.href = S + a.getAttribute('data-p') + (a.getAttribute('data-p') === 'admin.html' ? '' : q); });
+    if (inGas) Array.prototype.forEach.call(document.querySelectorAll('.snav a'), function (a) { a.target = '_top'; });
+  })();
+</script>
 <div class="wrap">
 
   <div id="loginArea" class="card login">
@@ -154,6 +189,22 @@
   function num(v) { return parseFloat(String(v || '').replace(/,/g, '')) || 0; }
   function fmt(n) { return Number(n).toLocaleString('th-TH'); }
   function ss(k, v) { try { if (v === undefined) return sessionStorage.getItem(k); if (v === null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, v); } catch (e) { return null; } }
+  // เข้าสู่ระบบครั้งเดียวใช้ได้ทุกหน้า (เช็คชื่อ/รายงาน/หลังบ้าน) · จำไว้ 12 ชม. · กด "ออก" = ออกทุกหน้า
+  var SSO_KEY = 'sem_pw', SSO_TTL = 12 * 3600 * 1000;
+  var ss0 = ss;
+  ss = function (k, v) {
+    if (k !== 'spw' && k !== 'rpw' && k !== 'apw') return ss0(k, v);
+    try {
+      if (v === undefined) {
+        var o = JSON.parse(localStorage.getItem(SSO_KEY) || 'null');
+        if (!o || Date.now() - o.t > SSO_TTL) { localStorage.removeItem(SSO_KEY); return null; }
+        return o.p;
+      }
+      if (v !== null) localStorage.setItem(SSO_KEY, JSON.stringify({ p: v, t: Date.now() }));
+      // v === null (รหัสไม่ผ่านในหน้านี้) → ไม่ลบ เพื่อไม่ให้หน้าอื่นหลุด
+    } catch (e) { return null; }
+  };
+  function ssOut() { try { localStorage.removeItem(SSO_KEY); } catch (e) {} }
 
   function load(password, silent) {
     $('loginBtn').disabled = true; $('loginBtn').textContent = 'กำลังโหลด…';
@@ -286,7 +337,7 @@
     load(v);
   });
   $('reloadBtn').addEventListener('click', function () { load(pw); });
-  $('logoutBtn').addEventListener('click', function () { ss('rpw', null); pw = ''; raw = []; location.reload(); });
+  $('logoutBtn').addEventListener('click', function () { ssOut(); pw = ''; raw = []; location.reload(); });
   $('xlsBtn').addEventListener('click', exportExcel);
   ['q', 'fFac', 'fMaj', 'fCoh', 'fSt'].forEach(function (id) { $(id).addEventListener('input', apply); $(id).addEventListener('change', apply); });
   $('thead').addEventListener('click', function (e) {
