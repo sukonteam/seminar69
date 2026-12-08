@@ -591,15 +591,56 @@
   $('xls').onclick = function () {
     if (!D) return;
     var cps = D.event.checkpoints, maps = {}; cps.forEach(function (c) { maps[c.id] = recMap(c.id); });
-    var rows = D.people.map(function (p) {
-      var o = { 'ชื่อ-นามสกุล': p.name, 'รหัส': p.sid, 'เบอร์โทร': p.phone, 'คณะ': p.faculty, 'สาขา': p.major, 'รุ่น': p.cohort,
-                'ความประสงค์': p.attend ? 'เข้าร่วม' : 'ไม่เข้าร่วม', 'การเดินทาง': p.travel, 'คันรถ': p.van, 'ผู้ติดตาม': p.followers };
-      cps.forEach(function (c) { var r = maps[c.id][p.row]; o[c.name] = r ? r.status + ' ' + r.time : ''; });
-      return o;
+    var came = function (p) { return cps.some(function (c) { return maps[c.id][p.row]; }); };
+    // เฉพาะคนที่ไป (แจ้งเข้าร่วม) + คนที่ไม่ได้แจ้งแต่มาลงทะเบียนจริง · เรียงตามคณะ > สาขา > ชื่อ
+    var ppl = D.people.filter(function (p) { return p.attend || came(p); }).slice().sort(function (a, b) {
+      return (a.faculty || '').localeCompare(b.faculty || '', 'th') || (a.major || '').localeCompare(b.major || '', 'th') || (a.name || '').localeCompare(b.name || '', 'th');
     });
-    var wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), 'เช็คชื่อ');
-    XLSX.writeFile(wb, 'เช็คชื่อ_' + D.event.id + '_' + new Date().toISOString().slice(0, 10) + '.xlsx');
+    if (!ppl.length) { flash('ยังไม่มีผู้เข้าร่วม', false); return; }
+    var head = ['ลำดับ', 'ชื่อ-นามสกุล', 'รหัส', 'เบอร์โทร', 'คณะ', 'สาขา', 'รุ่น', 'การเดินทาง', 'คันรถ', 'ผู้ติดตาม']
+      .concat(cps.map(function (c) { return c.name; })).concat(['หมายเหตุ']);
+    var line = function (p, i) {
+      return [i, p.name, p.sid, p.phone, p.faculty, p.major, p.cohort, p.travel, p.van, p.followers]
+        .concat(cps.map(function (c) { var r = maps[c.id][p.row]; return r ? r.status + ' ' + r.time : (c.vanOnly && p.travel !== VAN ? '-' : 'ยังไม่มา'); }))
+        .concat([p.attend ? '' : 'ไม่ได้แจ้งเข้าร่วม แต่มาลงทะเบียน']);
+    };
+    var widths = function (ws, n) { ws['!cols'] = [6, 26, 13, 13, 22, 24, 10, 16, 9, 9].concat(cps.map(function () { return 24; })).concat([26]).slice(0, n).map(function (w) { return { wch: w }; }); };
+    var groupBy = function (list, key) { var g = {}, order = []; list.forEach(function (p) { var k = p[key] || '-'; if (!g[k]) { g[k] = []; order.push(k); } g[k].push(p); }); return { g: g, order: order }; };
+    // แผ่นรายชื่อแบ่งกลุ่มตามสาขา (มีหัวกลุ่ม)
+    var sheetOf = function (list) {
+      var aoa = [head], F = groupBy(list, 'faculty');
+      F.order.forEach(function (f) {
+        var M = groupBy(F.g[f], 'major');
+        M.order.forEach(function (m) {
+          aoa.push(['▶ ' + f + ' · ' + m + ' (' + M.g[m].length + ' คน)']);
+          M.g[m].forEach(function (p, i) { aoa.push(line(p, i + 1)); });
+        });
+      });
+      var ws = XLSX.utils.aoa_to_sheet(aoa); widths(ws, head.length);
+      ws['!autofilter'] = { ref: 'A1:' + XLSX.utils.encode_col(head.length - 1) + '1' };
+      return ws;
+    };
+    // สรุปจำนวนตามคณะ/สาขา
+    var sum = [['คณะ', 'สาขา', 'จำนวนคน', 'ผู้ติดตาม'].concat(cps.map(function (c) { return 'มาแล้ว: ' + c.name; }))], F = groupBy(ppl, 'faculty');
+    var tot = function (list) { return [list.length, list.reduce(function (s, p) { return s + (+p.followers || 0); }, 0)]
+      .concat(cps.map(function (c) { return list.filter(function (p) { return maps[c.id][p.row]; }).length; })); };
+    F.order.forEach(function (f) {
+      var M = groupBy(F.g[f], 'major');
+      M.order.forEach(function (m) { sum.push([f, m].concat(tot(M.g[m]))); });
+      sum.push(['รวม ' + f, ''].concat(tot(F.g[f])));
+    });
+    sum.push(['รวมทั้งหมด', ''].concat(tot(ppl)));
+    var wsS = XLSX.utils.aoa_to_sheet(sum); wsS['!cols'] = [26, 26, 10, 10].concat(cps.map(function () { return 22; })).map(function (w) { return { wch: w }; });
+
+    var wb = XLSX.utils.book_new(), used = {};
+    XLSX.utils.book_append_sheet(wb, wsS, 'สรุปตามคณะ-สาขา');
+    XLSX.utils.book_append_sheet(wb, sheetOf(ppl), 'รายชื่อทั้งหมด');
+    F.order.forEach(function (f) { // 1 แผ่นต่อ 1 คณะ
+      var n = String(f).replace(/[\\\/\?\*\[\]:]/g, ' ').slice(0, 28), k = n, i = 2;
+      while (used[k]) k = n.slice(0, 26) + ' ' + (i++);
+      used[k] = 1; XLSX.utils.book_append_sheet(wb, sheetOf(F.g[f]), k);
+    });
+    XLSX.writeFile(wb, 'ผู้เข้าร่วม_' + D.event.id + '_' + new Date().toISOString().slice(0, 10) + '.xlsx');
   };
 
   var saved = ss('spw'); if (saved) login(saved, true);
