@@ -415,7 +415,21 @@
     var tools = el('div', 'tools');
     tools.appendChild(btn('📱 เปิด QR เปลี่ยนทุก 30 วิ (เต็มจอ)', 'b1', openLiveQr));
     tools.appendChild(btn('🖨️ พิมพ์ป้าย QR', 'b2', function () { window.print(); }));
+    tools.appendChild(btn('🧪 QR ทดสอบ', 'b2', function () {
+      tb.classList.remove('hide'); tq.textContent = 'กำลังสร้าง QR…';
+      api({ op: 'qr' }).then(function (r) {
+        if (!r.test) { tq.textContent = 'กรุณาอัปเดต Code.gs + Deploy เวอร์ชันใหม่'; return; }
+        drawQr(tq, qrUrl(r.test), 220);
+        var a = el('a', '', 'เปิดลิงก์ทดสอบ'); a.href = qrUrl(r.test); a.target = '_blank'; tl.innerHTML = ''; tl.appendChild(a);
+      }).catch(function (e) { tq.textContent = e.message; });
+    }));
     P.appendChild(tools);
+    var tb = el('div', 'card hide noprint'); tb.style.textAlign = 'center'; tb.style.margin = '10px 0';
+    tb.appendChild(el('b', '', '🧪 QR ทดสอบ — ลงทะเบียนได้ทุกจุดทุกเวลา บันทึกแยกแท็บ "_ทดสอบ" ไม่ปนข้อมูลจริง'));
+    var tq = el('div', 'qr'); tq.style.margin = '10px auto'; tb.appendChild(tq);
+    var tl = el('p', 'upd'); tb.appendChild(tl);
+    tb.appendChild(el('p', 'upd', '⚠️ ใช้ทดสอบเท่านั้น อย่าส่งให้นักศึกษา'));
+    P.appendChild(tb);
     P.appendChild(el('p', 'upd', 'นักศึกษาลงทะเบียนได้เฉพาะเมื่อสแกน QR จากอาจารย์ · แบบเต็มจอเปลี่ยนรหัสทุก 30 วินาที ถ่ายรูปส่งต่อแล้วใช้ไม่ได้ · ป้ายกระดาษใช้รหัสคงที่'));
     var M = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
     var d = el('div', 'poster'), g = el('div', 'posters'); g.appendChild(d); P.appendChild(g);

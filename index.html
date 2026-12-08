@@ -229,6 +229,7 @@
       <div class="sub" style="text-align:center">จุดลงทะเบียน</div>
       <div class="cpn" id="ciCp"></div>
       <div class="when" id="ciWhen"></div>
+      <div id="ciWait" class="who hide" style="white-space:pre-line;text-align:center"></div>
       <div id="ciWho" class="hide">
         <div class="who" id="ciWhoName"></div>
         <button class="btn big" id="ciGo" type="button">✅ ยืนยันลงทะเบียน</button>
@@ -411,6 +412,7 @@
     if (QRK) sessionStorage.setItem('qrk', JSON.stringify({ k: QRK, t: Date.now() }));
     else { var sk = JSON.parse(sessionStorage.getItem('qrk') || 'null'); if (sk && Date.now() - sk.t < 110000) QRK = sk.k; }
   } catch (x) {}
+  var TEST = /^t/.test(QRK); // QR ทดสอบจากหน้าเจ้าหน้าที่
   ['input', 'change'].forEach(function (t) { document.addEventListener(t, function () { touched = true; }, true); });
   var $ = function (id) { return document.getElementById(id); };
   var inGas = !!(window.google && google.script && google.script.run);
@@ -493,6 +495,8 @@
     var nowT = new Date();
     var localCp = (cfg.checkpoints || []).filter(function (c) { return nowT >= new Date(c.start + ':00+07:00') && nowT <= new Date(c.end + ':00+07:00'); })[0];
     var cp = QRK ? (cfg.activeCp || localCp || (cpParam && (cfg.checkpoints || []).filter(function (c) { return c.id === cpParam; })[0])) : null;
+    // สแกนก่อนเวลา → เปิดหน้าจุดถัดไป พร้อมแจ้งเวลาเปิด (โหมดทดสอบ → ให้เลือกจุดจากเมนู)
+    if (QRK && !cp && !TEST) cp = (cfg.checkpoints || []).filter(function (c) { return nowT < new Date(c.end + ':00+07:00'); })[0] || null;
     CPA = cp || null;
     renderHub(cfg, CPA);
     if (CPA) prepCheckin(cfg, CPA);
@@ -585,14 +589,16 @@
     var M = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'], now = new Date();
     var cps = CFG.checkpoints || [];
     if (!cps.length) { box.appendChild(el('div', 'sub', 'ยังไม่มีกำหนดการลงทะเบียน')); return; }
+    if (TEST) box.appendChild(el('div', 'err', '🧪 โหมดทดสอบ — กดได้ทุกปุ่ม ข้อมูลบันทึกแยก (แท็บ _ทดสอบ) ไม่ปนข้อมูลจริง'));
     cps.forEach(function (c, i) {
       var st = now < cpTime(c.start) ? 'before' : now > cpTime(c.end) ? 'after' : 'open';
       var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}:\d{2})$/.exec(c.start) || [];
-      var canGo = st === 'open' && QRK;
+      var canGo = (st === 'open' && QRK) || TEST;
       var b = el('button', 'mbtn' + (canGo ? ' hot' : ' off')); b.type = 'button';
       b.appendChild(el('span', 'mi', CI_ICONS[c.id] || String(i + 1)));
       var tx = el('span'), t = el('b', '', (i + 1) + '. ' + c.name);
-      if (canGo) t.appendChild(el('span', 'live', 'กดลงทะเบียน'));
+      if (TEST) t.appendChild(el('span', 'live', '🧪 ทดสอบ'));
+      else if (canGo) t.appendChild(el('span', 'live', 'กดลงทะเบียน'));
       else if (st === 'open') t.appendChild(el('span', 'live', 'เปิดอยู่'));
       tx.appendChild(t);
       tx.appendChild(el('small', '', (+m[3]) + ' ' + M[+m[2] - 1] + ' ' + (+m[1] + 543) + ' · เปิด ' + m[4] + '–' + String(c.end).slice(11) + ' น.' +
@@ -717,6 +723,17 @@
     $('ciTitle').textContent = cfg.title || '';
     $('ciCp').textContent = cp.name;
     $('ciWhen').textContent = 'เปิดลงทะเบียนถึง ' + String(cp.end).slice(11) + ' น.' + (cp.due ? ' (ตามกำหนดการ ' + cp.due + ' น.)' : '');
+    $('ciArea').querySelector('.badge').textContent = TEST ? '🧪 โหมดทดสอบ' : 'ลงทะเบียนวันงาน';
+    clearTimeout(prepCheckin.t);
+    var early = !TEST && new Date() < cpTime(cp.start);
+    show('ciWait', early);
+    if (early) {
+      var M = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'], m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}:\d{2})$/.exec(cp.start) || [];
+      $('ciWait').textContent = '⏰ ยังไม่ถึงเวลาลงทะเบียน\nจุดนี้เปิด ' + (+m[3]) + ' ' + M[+m[2] - 1] + ' ' + (+m[1] + 543) + ' เวลา ' + m[4] + ' น.\nสแกน QR อีกครั้งเมื่อถึงเวลา';
+      show('ciWho', false); show('ciForm', false);
+      prepCheckin.t = setTimeout(function () { if (CI === cp) prepCheckin(cfg, cp); }, Math.min(cpTime(cp.start) - new Date() + 500, 60000));
+      return;
+    }
     var saved = null; try { saved = JSON.parse(store(ciKey()) || 'null'); } catch (x) {}
     if (saved && (saved.phone || saved.sid)) { $('ciWhoName').textContent = saved.name || saved.phone; show('ciWho', true); show('ciForm', false); }
     else { show('ciWho', false); show('ciForm', true); }
@@ -739,7 +756,7 @@
       c.appendChild(el('div', 'sub', r.cp));
       c.appendChild(el('div', 'nm', r.name));
       c.appendChild(el('div', 'sub', (r.already ? 'เมื่อ ' : 'เวลา ') + r.time));
-      if (r.status) c.appendChild(el('div', 'st', r.status));
+      if (r.status) c.appendChild(el('div', 'st', (r.test ? '🧪 ทดสอบ · ' : '') + r.status));
       if (r.van) c.appendChild(el('div', 'total', '🚐 ' + r.van));
       c.appendChild(el('p', 'sub', /เพิ่ม/.test(r.status || '') ? 'ระบบแจ้งเจ้าหน้าที่แล้ว กรุณาแสดงหน้าจอนี้กับเจ้าหน้าที่' : 'แสดงหน้าจอนี้กับเจ้าหน้าที่ได้'));
       show('ciCard', false); show('ciRes', true);
