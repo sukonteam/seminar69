@@ -124,7 +124,8 @@
     <div style="font-size:40px">📋</div>
     <h2 style="margin:6px 0 4px">เจ้าหน้าที่ลงทะเบียน</h2>
     <p class="upd">ใช้รหัสผ่านเดียวกับหน้ารายงาน</p>
-    <form id="loginForm"><input type="password" id="pw" placeholder="รหัสผ่าน" autocomplete="current-password">
+    <form id="loginForm"><div style="position:relative"><input type="password" id="pw" placeholder="รหัสผ่าน" autocomplete="current-password" style="width:100%;padding-right:48px">
+      <button type="button" id="eye" aria-label="แสดงรหัสผ่าน" style="position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:none;font-size:20px;cursor:pointer;padding:4px 6px">👁️</button></div>
       <button class="b1" style="width:100%;margin-top:10px" id="loginBtn">เข้าสู่ระบบ</button></form>
     <div id="loginErr" style="color:var(--err);margin-top:8px;min-height:20px"></div>
   </div>
@@ -200,14 +201,16 @@
   // ---------- login ----------
   function login(p, silent) {
     pw = p; $('loginBtn').disabled = true; $('loginErr').textContent = '';
-    $('loginBtn').textContent = '⏳ กำลังตรวจสอบ… (ครั้งแรกอาจใช้ 10–20 วินาที)';
     busy = false;
-    load(true).then(function () {
-      $('loginBtn').textContent = 'เข้าสู่ระบบ';
+    // ตรวจรหัสอย่างเดียวก่อน (เร็ว) แล้วค่อยโหลดรายชื่อ
+    api({ op: 'auth' }).catch(function (e) { if (e.message !== 'คำสั่งไม่ถูกต้อง') throw e; }).then(function () {
       ss('spw', p); $('loginArea').classList.add('hide'); $('app').classList.remove('hide');
+      $('panel').textContent = 'กำลังโหลดรายชื่อ…';
+      load().catch(function () {});
       timer = setInterval(function () { if ($('auto').checked && !document.hidden) load(true).catch(function () {}); }, 30000);
-    }).catch(function (e) { ss('spw', null); $('loginErr').textContent = silent ? '' : e.message; $('loginBtn').disabled = false; $('loginBtn').textContent = 'เข้าสู่ระบบ'; });
+    }).catch(function (e) { ss('spw', null); $('loginErr').textContent = silent ? '' : e.message; $('loginBtn').disabled = false; });
   }
+  $('eye').onclick = function () { var i = $('pw'), show = i.type === 'password'; i.type = show ? 'text' : 'password'; this.textContent = show ? '🙈' : '👁️'; };
   $('loginForm').onsubmit = function (e) { e.preventDefault(); if ($('pw').value) login($('pw').value); };
   $('logout').onclick = function () { ss('spw', null); location.reload(); };
   $('reload').onclick = function () { load(); };
