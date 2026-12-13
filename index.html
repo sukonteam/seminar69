@@ -167,6 +167,8 @@
   .qrov #qrBox img,.qrov #qrBox canvas{width:min(78vw,62vh)!important;height:auto!important}
   .qrov .x{position:absolute;top:14px;right:14px;border:0;background:#eef1f5;border-radius:99px;width:44px;height:44px;font-size:22px;cursor:pointer}
   /* แถบเชิญเข้ากลุ่มไลน์ (บนสุดทุกหน้า) */
+  .sampleTip{background:#fff8e6;border:1px dashed #f5b545;color:#8a5a00;border-radius:10px;padding:8px 12px;font-size:13.5px;margin:6px 0 10px;text-align:center}
+  .sampleTip b{cursor:pointer;text-decoration:underline}
   .lineBar{position:relative;z-index:40;background:#06C755;color:#fff;display:flex;align-items:center;gap:10px;padding:9px 14px;text-decoration:none;font-family:inherit}
   .lineBar .li{width:34px;height:34px;border-radius:50%;background:#fff;color:#06C755;display:flex;align-items:center;justify-content:center;flex:none;font-size:18px}
   .lineBar .lt{flex:1;line-height:1.35;min-width:0}.lineBar .lt b{display:block;font-size:15px}.lineBar .lt small{font-size:12.5px;opacity:.95}
@@ -448,6 +450,36 @@
     else { var sk = JSON.parse(sessionStorage.getItem('qrk') || 'null'); if (sk && Date.now() - sk.t < 110000) QRK = sk.k; }
   } catch (x) {}
   var TEST = /^t/.test(QRK); // QR ทดสอบจากหน้าเจ้าหน้าที่
+  // โหมดทดลอง: ใส่ข้อมูลตัวอย่างให้อัตโนมัติ (แก้ไขได้) ผู้ทดสอบไม่ต้องคิดเองว่าต้องกรอกอะไร
+  var SAMPLE = { name: 'นายทดลอง ระบบ', sid: '6700000', phone: '0800000000', nameQ: 'ทดลอง ระบบ' };
+  function pick(name, value) { var r = document.querySelector('input[name="' + name + '"][value="' + value + '"]') || document.querySelector('input[name="' + name + '"]'); if (r && !r.checked) r.click(); }
+  function setV(id, v) { var e = $(id); if (e && !e.value) { e.value = v; e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true })); } }
+  function fillSample() {
+    if (!TEST || !CFG) return;
+    setV('name', SAMPLE.name); setV('studentId', SAMPLE.sid); setV('phone', SAMPLE.phone);
+    var f = Object.keys(CFG.faculties || {})[0]; if (f) pick('faculty', f);
+    setTimeout(function () {
+      var m = $('major'); if (m && !m.value && m.options.length > 1) { m.selectedIndex = 1; m.dispatchEvent(new Event('change', { bubbles: true })); }
+      var c = $('cohort'); if (c && !c.value && c.options.length > 1) { c.selectedIndex = 1; c.dispatchEvent(new Event('change', { bubbles: true })); }
+      pick('attend', 'เข้าร่วม');
+      setTimeout(function () {
+        var t = document.querySelector('input[name="travel"]'); if (t && !document.querySelector('input[name="travel"]:checked')) t.click();
+        var d = new Date(Date.now() + 864e5), pd = $('payDate'); if (pd && !pd.value) pd.value = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+        setV('transfer', 'กรุงไทย ' + d.getDate() + '/' + (d.getMonth() + 1) + '/' + (d.getFullYear() + 543) + ' 10:30 (ตัวอย่าง)');
+        setV('shipping', 'นายทดลอง ระบบ 99 ถ.ตัวอย่าง ต.บางหลวง อ.เมือง จ.ปทุมธานี 12000 โทร 0800000000');
+      }, 60);
+    }, 60);
+    setV('evPhone', SAMPLE.phone);
+    setV('ciPhone', SAMPLE.phone);
+    [['ciPhone', 'ลองค้นด้วยเบอร์ <b data-s="' + SAMPLE.phone + '">' + SAMPLE.phone + '</b> หรือชื่อ <b data-s="' + SAMPLE.nameQ + '">' + SAMPLE.nameQ + '</b>'],
+     ['evPhone', 'เบอร์ตัวอย่าง <b data-s="' + SAMPLE.phone + '">' + SAMPLE.phone + '</b>'],
+     ['name', 'ใส่ข้อมูลตัวอย่างให้แล้ว แก้ไขได้ตามต้องการ · สลิป (ถ้ามี) ไม่ถูกบันทึกจริง']].forEach(function (x) {
+      var inp = $(x[0]); if (!inp || inp.parentNode.querySelector('.sampleTip')) return;
+      var tip = document.createElement('div'); tip.className = 'sampleTip'; tip.innerHTML = '🧪 ' + x[1];
+      tip.onclick = function (e) { var s = e.target.getAttribute && e.target.getAttribute('data-s'); if (s) { inp.value = s; inp.focus(); } };
+      inp.parentNode.insertBefore(tip, inp);
+    });
+  }
   function testBar() { if (document.querySelector('.testbar')) return; var b = document.createElement('div'); b.className = 'testbar'; b.textContent = '🧪 โหมดทดลอง · ทำได้เหมือนจริง แต่ไม่นับเป็นข้อมูลจริง ';
     var r = document.createElement('button'); r.type = 'button'; r.textContent = '↺ เริ่มเป็นคนใหม่';
     r.style.cssText = 'margin-left:6px;border:1px solid #f5b545;background:#fff;color:#8a5a00;border-radius:99px;padding:2px 10px;font:inherit;font-size:12px;cursor:pointer';
@@ -604,6 +636,7 @@
     });
     refresh();
     go(currentView());
+    fillSample();
   }
 
   // ---------- เมนูหลัก / สลับหน้า ----------
