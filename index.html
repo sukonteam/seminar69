@@ -148,9 +148,11 @@
   .ci .big{width:100%;margin-top:16px;font-size:19px;padding:16px}
   .ci .who{text-align:center;font-size:20px;font-weight:700;margin:12px 0 0}
   .lnk{background:none;border:0;color:var(--mut);text-decoration:underline;font:inherit;font-size:14px;cursor:pointer;display:block;margin:12px auto 0}
-  .found{border:1.5px solid var(--ok);background:#f2fbf6;border-radius:12px;padding:14px;margin-top:12px;text-align:center}
+  .found{border:1.5px solid #e0a020;background:#fffaf0;border-radius:12px;padding:14px;margin-top:12px;text-align:center}
   .found .fn{font-size:20px;font-weight:700}
   .found .fd{color:var(--mut);font-size:14px;margin:2px 0 10px}
+  .pend{display:inline-block;background:#fff1cc;color:#8a5a00;border-radius:99px;padding:3px 12px;font-size:13px;font-weight:700;margin-bottom:6px}
+  .tapHint{font-size:15px;margin:0 0 8px;text-align:center}
   .cires{text-align:center;padding:26px 16px}
   .cires .ic{width:96px;height:96px;font-size:52px}
   .cires.warn .ic{background:#fff3de;color:#b26a00}
@@ -255,8 +257,10 @@
       <div class="when" id="ciWhen"></div>
       <div id="ciWait" class="who hide" style="white-space:pre-line;text-align:center"></div>
       <div id="ciWho" class="hide">
+        <div style="text-align:center"><span class="pend">⏳ ยังไม่ได้ลงทะเบียนจุดนี้</span></div>
         <div class="who" id="ciWhoName"></div>
-        <button class="btn big" id="ciGo" type="button">✅ ยืนยันลงทะเบียน</button>
+        <p class="tapHint">ถ้าเป็นคุณ <b>กดปุ่มด้านล่าง</b> เพื่อลงทะเบียน</p>
+        <button class="btn big" id="ciGo" type="button">👆 กดที่นี่เพื่อลงทะเบียน</button>
         <p class="hint" style="text-align:center">🔒 มือถือเครื่องนี้ใช้ลงทะเบียนได้เฉพาะคนนี้ ห้ามลงแทนผู้อื่น</p>
       </div>
       <div id="ciForm" class="hide">
@@ -276,7 +280,7 @@
         <img id="sfShot" class="shot hide" alt="รูปเซลฟี่">
         <button type="button" class="lnk hide" id="sfRetake" style="margin:0 auto">🔄 ถ่ายใหม่</button>
         <div class="hint" id="sfInfo"></div>
-        <button class="btn big" id="sfGo" type="button" disabled>✅ ยืนยันลงทะเบียน</button>
+        <button class="btn big" id="sfGo" type="button" disabled>👆 กดที่นี่เพื่อลงทะเบียน</button>
         <button type="button" class="lnk" id="sfBack" style="margin:10px auto 0">← เปลี่ยนคน</button>
       </div>
       <div class="err" id="ciErr"></div>
@@ -915,10 +919,12 @@
     lookup(ph).then(function (r) {
       r.people.forEach(function (p) {
         var f = el('div', 'found');
+        f.appendChild(el('span', 'pend', '⏳ ยังไม่ได้ลงทะเบียน')); f.appendChild(el('br'));
         if (r.via === 'name') f.appendChild(el('span', 'via', '👤 ค้นหาด้วยชื่อ'));
         f.appendChild(el('div', 'fn', p.name));
         f.appendChild(el('div', 'fd', p.faculty + ' · ' + p.major + ' · รุ่น ' + p.cohort + (p.travel ? ' · ' + p.travel : '') + ' · ' + p.attend));
-        var b = el('button', 'btn big', '✅ ใช่ ฉันเอง · ลงทะเบียน'); b.type = 'button'; b.style.marginTop = '0';
+        var tip = el('p', 'tapHint'); tip.innerHTML = 'ถ้าเป็นคุณ <b>กดปุ่มด้านล่าง</b> เพื่อลงทะเบียน'; f.appendChild(tip);
+        var b = el('button', 'btn big', '👆 กดที่นี่เพื่อลงทะเบียน'); b.type = 'button'; b.style.marginTop = '0';
         b.onclick = function () { var id = { phone: ph, row: p.row, name: p.name }; if (p.needSelfie) openSelfie(id, p.name); else ciSubmit(id); };
         f.appendChild(b); box.appendChild(f);
       });
