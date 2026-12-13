@@ -535,7 +535,7 @@
   }
 
   // ---------- ป้าย QR ----------
-  // ---------- QR: (1) เปลี่ยนทุก 30 วิ บนมือถืออาจารย์  (2) ป้ายกระดาษรหัสคงที่ ----------
+  // ---------- QR: (1) เปลี่ยนทุก 2 นาที บนมือถืออาจารย์  (2) ป้ายกระดาษรหัสคงที่ ----------
   function qrUrl(k) { return SITE + '?' + (D.event.id && D.event.id !== 'seminar69' ? 'e=' + encodeURIComponent(D.event.id) + '&' : '') + 'k=' + encodeURIComponent(k); }
   function drawQr(box, text, size) {
     box.innerHTML = '';
@@ -545,7 +545,7 @@
   function renderQr() {
     var P = $('panel'); P.innerHTML = '';
     var tools = el('div', 'tools');
-    tools.appendChild(btn('📱 เปิด QR เปลี่ยนทุก 30 วิ (เต็มจอ)', 'b1', openLiveQr));
+    tools.appendChild(btn('📱 เปิด QR เปลี่ยนทุก 2 นาที (เต็มจอ)', 'b1', openLiveQr));
     tools.appendChild(btn('🖨️ พิมพ์ป้าย QR', 'b2', function () { window.print(); }));
     tools.appendChild(btn('🧪 QR ทดสอบ', 'b2', function () {
       tb.classList.remove('hide'); tq.textContent = 'กำลังสร้าง QR…';
@@ -562,7 +562,7 @@
     var tl = el('p', 'upd'); tb.appendChild(tl);
     tb.appendChild(el('p', 'upd', '⚠️ ใช้ทดสอบเท่านั้น อย่าส่งให้นักศึกษา'));
     P.appendChild(tb);
-    P.appendChild(el('p', 'upd', 'นักศึกษาลงทะเบียนได้เฉพาะเมื่อสแกน QR จากอาจารย์ · แบบเต็มจอเปลี่ยนรหัสทุก 30 วินาที ถ่ายรูปส่งต่อแล้วใช้ไม่ได้ · ป้ายกระดาษใช้รหัสคงที่'));
+    P.appendChild(el('p', 'upd', 'นักศึกษาลงทะเบียนได้เฉพาะเมื่อสแกน QR จากอาจารย์ · แบบเต็มจอเปลี่ยนรหัสทุก 2 นาที ถ่ายรูปส่งต่อแล้วใช้ไม่ได้ · ป้ายกระดาษใช้รหัสคงที่'));
     var M = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
     var d = el('div', 'poster'), g = el('div', 'posters'); g.appendChild(d); P.appendChild(g);
     d.appendChild(el('h2', '', D.event.title));
@@ -593,7 +593,7 @@
         var end = Date.now() + r.nextInMs;
         var cd = function () {
           var left = Math.max(0, Math.ceil((end - Date.now()) / 1000));
-          $('lqC').textContent = 'QR เปลี่ยนใหม่ใน ' + left + ' วินาที';
+          $('lqC').textContent = 'QR เปลี่ยนใหม่ใน ' + Math.floor(left / 60) + ':' + ('0' + left % 60).slice(-2) + ' นาที';
           if (left > 0 && !ov.classList.contains('hide')) liveTimer = setTimeout(cd, 1000);
           else if (!ov.classList.contains('hide')) tick();
         };
