@@ -903,7 +903,7 @@
   $('sfBack').onclick = function () { show('ciSelfie', false); show('ciForm', true); $('ciFound').innerHTML = ''; $('ciPhone').focus(); };
   $('ciGo').addEventListener('click', function () { ciSubmit(JSON.parse(store(ciKey()) || '{}')); });
   function lookup(phone) {
-    return apiCall('lookup', { e: CFG.id, phone: phone, k: QRK }, function (r) { r.lookupPhone(CFG.id, phone, QRK); });
+    return apiCall('lookup', { e: CFG.id, phone: phone, k: QRK, dev: devId() }, function (r) { r.lookupPhone(CFG.id, phone, QRK, devId()); });
   }
   $('ciFind').addEventListener('click', function () {
     var raw = $('ciPhone').value.trim(), box = $('ciFound'), btn = this;
