@@ -101,6 +101,16 @@
   input[type=date]{width:100%;padding:12px 14px;font:inherit;font-size:16px;border:1.5px solid var(--bd);border-radius:10px;background:#fff;color:var(--tx);min-height:50px}
   .hint{font-size:13px;color:var(--mut);margin-top:4px}
   .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+  /* โหมดทดลอง + เซลฟี่ + ค้นหาช่องเดียว */
+  .testbar{position:sticky;top:0;z-index:50;background:#fff3de;color:#8a5a00;border-bottom:2px solid #f5b545;text-align:center;font-weight:700;font-size:14px;padding:8px 12px}
+  .ci input#ciPhone{letter-spacing:0}
+  .via{display:inline-block;font-size:12px;padding:2px 10px;border-radius:99px;background:#fff3de;color:#8a5a00;margin-bottom:6px}
+  .selfie{text-align:center;margin-top:6px}
+  .selfie h3{margin:4px 0 2px;font-size:18px}
+  .camBtn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;width:100%;min-height:170px;margin:12px 0 4px;border:2px dashed var(--c2);border-radius:16px;background:var(--soft);color:var(--c);font:inherit;font-weight:700;font-size:17px;cursor:pointer}
+  .camBtn .ico{font-size:44px;line-height:1}
+  .shot{width:170px;height:170px;border-radius:50%;object-fit:cover;border:4px solid var(--ok);display:block;margin:10px auto 6px;background:#eee}
+  .resPic{width:96px;height:96px;border-radius:50%;object-fit:cover;border:3px solid var(--ok);display:block;margin:0 auto 8px}
 
   @media (max-width:520px){
     .wrap{padding:12px}.card{padding:16px 14px}.hero{padding:22px 18px}.hero h1{font-size:19px}
@@ -156,10 +166,22 @@
   .qrov #qrBox{padding:12px;background:#fff;border-radius:12px}
   .qrov #qrBox img,.qrov #qrBox canvas{width:min(78vw,62vh)!important;height:auto!important}
   .qrov .x{position:absolute;top:14px;right:14px;border:0;background:#eef1f5;border-radius:99px;width:44px;height:44px;font-size:22px;cursor:pointer}
+  /* แถบเชิญเข้ากลุ่มไลน์ (บนสุดทุกหน้า) */
+  .lineBar{position:relative;z-index:40;background:#06C755;color:#fff;display:flex;align-items:center;gap:10px;padding:9px 14px;text-decoration:none;font-family:inherit}
+  .lineBar .li{width:34px;height:34px;border-radius:50%;background:#fff;color:#06C755;display:flex;align-items:center;justify-content:center;flex:none;font-size:18px}
+  .lineBar .lt{flex:1;line-height:1.35;min-width:0}.lineBar .lt b{display:block;font-size:15px}.lineBar .lt small{font-size:12.5px;opacity:.95}
+  .lineBar .lb{background:#fff;color:#06873a;border-radius:99px;padding:6px 14px;font-weight:700;font-size:14px;flex:none}
+  .lineBar:hover .lb{background:#eafff2}
+  .lineBar:focus-visible{outline:3px solid #0a4d27;outline-offset:-3px}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 </head>
 <body>
+<a class="lineBar" id="lineBar" href="https://line.me/R/ti/g/JAQeCEkSmU" target="_blank" rel="noopener">
+  <span class="li" aria-hidden="true">💬</span>
+  <span class="lt"><b>เข้ากลุ่มไลน์สัมมนา</b><small>แจ้งข่าว รถตู้ กำหนดการ</small></span>
+  <span class="lb">เข้ากลุ่ม</span>
+</a>
 <div class="wrap">
   <div id="loading" class="card loading"><div class="spin"></div>กำลังโหลด…</div>
 
@@ -229,17 +251,31 @@
       <div class="sub" style="text-align:center">จุดลงทะเบียน</div>
       <div class="cpn" id="ciCp"></div>
       <div class="when" id="ciWhen"></div>
+      <div id="ciWait" class="who hide" style="white-space:pre-line;text-align:center"></div>
       <div id="ciWho" class="hide">
         <div class="who" id="ciWhoName"></div>
         <button class="btn big" id="ciGo" type="button">✅ ยืนยันลงทะเบียน</button>
         <p class="hint" style="text-align:center">🔒 มือถือเครื่องนี้ใช้ลงทะเบียนได้เฉพาะคนนี้ ห้ามลงแทนผู้อื่น</p>
       </div>
       <div id="ciForm" class="hide">
-        <label class="t" for="ciPhone">เบอร์โทรที่ใช้ตอนกรอกแบบสำรวจ</label>
-        <input type="tel" id="ciPhone" inputmode="numeric" maxlength="12" autocomplete="tel" placeholder="0XXXXXXXXX">
+        <label class="t" for="ciPhone">เบอร์โทร หรือ ชื่อ-นามสกุล</label>
+        <input type="text" id="ciPhone" maxlength="80" autocomplete="off" enterkeyhint="search" placeholder="เช่น 0812345678 หรือ สมชาย ใจดี">
+        <p class="hint" style="text-align:center;margin-top:6px">ใช้เบอร์ที่กรอกตอนทำแบบสำรวจ · จำเบอร์ไม่ได้ พิมพ์ชื่อ-นามสกุลแทนได้</p>
         <button class="btn big" id="ciFind" type="button">🔎 ค้นหาข้อมูลของฉัน</button>
         <div id="ciFound"></div>
         <p class="hint" style="text-align:center">ครั้งแรกครั้งเดียว ครั้งต่อไปกดปุ่มเดียว<br>⚠️ 1 เครื่อง : 1 คน ใช้มือถือของตนเองเท่านั้น ห้ามลงแทนเพื่อน</p>
+      </div>
+      <div id="ciSelfie" class="selfie hide">
+        <div class="who" id="sfName"></div>
+        <h3>📸 ถ่ายเซลฟี่ยืนยันตัวตน</h3>
+        <p class="hint">ครั้งแรกครั้งเดียว · จุดต่อไปใช้รูปนี้ ไม่ต้องถ่ายใหม่</p>
+        <input type="file" id="sfFile" accept="image/*" capture="user" class="hp" tabindex="-1">
+        <button type="button" class="camBtn" id="sfCam"><span class="ico">📷</span><span>แตะเพื่อเปิดกล้องหน้า</span><small style="font-weight:400;color:var(--mut)">เห็นหน้าชัด ไม่ใส่แมสก์/แว่นดำ</small></button>
+        <img id="sfShot" class="shot hide" alt="รูปเซลฟี่">
+        <button type="button" class="lnk hide" id="sfRetake" style="margin:0 auto">🔄 ถ่ายใหม่</button>
+        <div class="hint" id="sfInfo"></div>
+        <button class="btn big" id="sfGo" type="button" disabled>✅ ยืนยันลงทะเบียน</button>
+        <button type="button" class="lnk" id="sfBack" style="margin:10px auto 0">← เปลี่ยนคน</button>
       </div>
       <div class="err" id="ciErr"></div>
     </div>
@@ -411,6 +447,13 @@
     if (QRK) sessionStorage.setItem('qrk', JSON.stringify({ k: QRK, t: Date.now() }));
     else { var sk = JSON.parse(sessionStorage.getItem('qrk') || 'null'); if (sk && Date.now() - sk.t < 110000) QRK = sk.k; }
   } catch (x) {}
+  var TEST = /^t/.test(QRK); // QR ทดสอบจากหน้าเจ้าหน้าที่
+  function testBar() { if (document.querySelector('.testbar')) return; var b = document.createElement('div'); b.className = 'testbar'; b.textContent = '🧪 โหมดทดลอง · ทำได้เหมือนจริง แต่ไม่นับเป็นข้อมูลจริง ';
+    var r = document.createElement('button'); r.type = 'button'; r.textContent = '↺ เริ่มเป็นคนใหม่';
+    r.style.cssText = 'margin-left:6px;border:1px solid #f5b545;background:#fff;color:#8a5a00;border-radius:99px;padding:2px 10px;font:inherit;font-size:12px;cursor:pointer';
+    r.onclick = function () { try { Object.keys(localStorage).forEach(function (k) { if (/^ci_test_/.test(k)) localStorage.removeItem(k); }); localStorage.removeItem('dev_id'); } catch (x) {} location.reload(); };
+    b.appendChild(r); document.body.insertBefore(b, document.body.firstChild); }
+  if (TEST) { if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', testBar); else testBar(); }
   ['input', 'change'].forEach(function (t) { document.addEventListener(t, function () { touched = true; }, true); });
   var $ = function (id) { return document.getElementById(id); };
   var inGas = !!(window.google && google.script && google.script.run);
@@ -429,7 +472,7 @@
     if (inGas) {
       return new Promise(function (res, rej) {
         var r = google.script.run.withSuccessHandler(res).withFailureHandler(rej);
-        if (action === 'config') r.getPublicConfig(data.e);
+        if (action === 'config') r.getPublicConfig(data.e, data.k);
       });
     }
     data.action = action;
@@ -442,7 +485,7 @@
   setTimeout(function () {
   getEventId(function (e) {
     EV = e;
-    var key = 'evcfg2_' + (e || 'default'), cached = store(key);
+    var key = 'evcfg2_' + (TEST ? 'test_' : '') + (e || 'default'), cached = store(key);
     if (cached) { try { render(JSON.parse(cached)); } catch (x) { cached = null; CFG = null; } }
     // ยังไม่เคยโหลด: แสดงทันทีจากค่าเริ่มต้นที่ฝังไว้ แล้วค่อยอัปเดตจากเซิร์ฟเวอร์ (ไม่ต้องรอ)
     if (!CFG && (!e || e === 'seminar69')) { try { render(JSON.parse(JSON.stringify(BUILTIN_CFG))); } catch (x) { CFG = null; } }
@@ -454,7 +497,7 @@
       var b = el('button', 'btn', 'ลองใหม่'); b.type = 'button'; b.style.marginTop = '12px'; b.onclick = function () { location.reload(); };
       L.appendChild(b);
     }, 15000);
-    api('config', { e: e }).then(function (cfg) {
+    api('config', { e: e, k: QRK }).then(function (cfg) {
       store(key, JSON.stringify(cfg));
       // มีค่าใหม่จากหลังบ้าน: วาดใหม่ถ้ายังไม่เริ่มกรอก หรือถ้ากิจกรรมถูกปิดรับ
       if (!CFG || (!touched && JSON.stringify(cfg) !== JSON.stringify(CFG)) || (!cfg.open && CFG.open)) render(cfg);
@@ -493,6 +536,8 @@
     var nowT = new Date();
     var localCp = (cfg.checkpoints || []).filter(function (c) { return nowT >= new Date(c.start + ':00+07:00') && nowT <= new Date(c.end + ':00+07:00'); })[0];
     var cp = QRK ? (cfg.activeCp || localCp || (cpParam && (cfg.checkpoints || []).filter(function (c) { return c.id === cpParam; })[0])) : null;
+    // สแกนก่อนเวลา → เปิดหน้าจุดถัดไป พร้อมแจ้งเวลาเปิด (โหมดทดสอบ → ให้เลือกจุดจากเมนู)
+    if (QRK && !cp && !TEST) cp = (cfg.checkpoints || []).filter(function (c) { return nowT < new Date(c.end + ':00+07:00'); })[0] || null;
     CPA = cp || null;
     renderHub(cfg, CPA);
     if (CPA) prepCheckin(cfg, CPA);
@@ -585,14 +630,16 @@
     var M = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'], now = new Date();
     var cps = CFG.checkpoints || [];
     if (!cps.length) { box.appendChild(el('div', 'sub', 'ยังไม่มีกำหนดการลงทะเบียน')); return; }
+    if (TEST) box.appendChild(el('div', 'err', '🧪 โหมดทดสอบ — กดได้ทุกปุ่ม ข้อมูลบันทึกแยก (แท็บ _ทดสอบ) ไม่ปนข้อมูลจริง'));
     cps.forEach(function (c, i) {
       var st = now < cpTime(c.start) ? 'before' : now > cpTime(c.end) ? 'after' : 'open';
       var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}:\d{2})$/.exec(c.start) || [];
-      var canGo = st === 'open' && QRK;
+      var canGo = (st === 'open' && QRK) || TEST;
       var b = el('button', 'mbtn' + (canGo ? ' hot' : ' off')); b.type = 'button';
       b.appendChild(el('span', 'mi', CI_ICONS[c.id] || String(i + 1)));
       var tx = el('span'), t = el('b', '', (i + 1) + '. ' + c.name);
-      if (canGo) t.appendChild(el('span', 'live', 'กดลงทะเบียน'));
+      if (TEST) t.appendChild(el('span', 'live', '🧪 ทดสอบ'));
+      else if (canGo) t.appendChild(el('span', 'live', 'กดลงทะเบียน'));
       else if (st === 'open') t.appendChild(el('span', 'live', 'เปิดอยู่'));
       tx.appendChild(t);
       tx.appendChild(el('small', '', (+m[3]) + ' ' + M[+m[2] - 1] + ' ' + (+m[1] + 543) + ' · เปิด ' + m[4] + '–' + String(c.end).slice(11) + ' น.' +
@@ -625,7 +672,7 @@
   function renderEvButton() {
     var E = CFG && CFG.evaluation, b = $('mEv'); if (!b) return;
     if (!E) { b.parentNode.parentNode && (b.style.display = 'none'); return; }
-    var now = new Date(), st = now < cpTime(E.start) ? 'before' : now > cpTime(E.end) ? 'after' : 'open';
+    var now = new Date(), st = TEST ? 'open' : now < cpTime(E.start) ? 'before' : now > cpTime(E.end) ? 'after' : 'open';
     var M = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
     var f = function (x) { var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}:\d{2})$/.exec(x) || []; return (+m[3]) + ' ' + M[+m[2] - 1] + ' ' + m[4]; };
     b.classList.toggle('hot', st === 'open'); b.classList.toggle('off', st !== 'open');
@@ -650,7 +697,7 @@
     if (EVQ || evLoading) return;
     evLoading = true;
     $('evItems').innerHTML = '<div class="spin"></div>';
-    apiCall('evalinfo', { e: CFG.id }, function (r) { r.evalInfo(CFG.id); }).then(function (r) {
+    apiCall('evalinfo', { e: CFG.id, k: QRK }, function (r) { r.evalInfo(CFG.id, QRK); }).then(function (r) {
       EVQ = r; var box = $('evItems'), n = 0; box.innerHTML = '';
       var LBL = ['น้อยที่สุด', 'น้อย', 'ปานกลาง', 'มาก', 'มากที่สุด'];
       r.items.forEach(function (t) {
@@ -680,7 +727,7 @@
     for (var i = 0; i < total; i++) if (!EVA[i]) { miss.push(i); $('lk' + i).classList.add('miss'); }
     if (miss.length) { $('evErr').textContent = 'ยังไม่ได้ให้คะแนน ' + miss.length + ' ข้อ (ข้อ ' + miss.map(function (x) { return x + 1; }).join(', ') + ')'; $('lk' + miss[0]).scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
     var comments = (EVQ.comments || []).map(function (c, i) { return $('evc' + i).value; });
-    var data = { e: CFG.id, phone: id.phone, row: id.row, sid: id.sid, last4: id.last4, answers: EVA, comments: comments };
+    var data = { e: CFG.id, phone: id.phone, row: id.row, sid: id.sid, last4: id.last4, answers: EVA, comments: comments, k: QRK };
     var btn = $('evSend'); btn.disabled = true; btn.textContent = 'กำลังส่ง…';
     apiCall('evalsubmit', data, function (r) { r.evalSubmit(data); }).then(function (r) {
       if (!useSaved) store(ciKey(), JSON.stringify({ phone: id.phone, name: r.name }));
@@ -711,12 +758,24 @@
 
   // ---------- ลงทะเบียนวันงาน (QR เดียว ใช้ได้ทุกจุด) ----------
   var CI = null;
-  function ciKey() { return 'ci_' + ((CFG && CFG.id) || 'default'); }
+  function ciKey() { return 'ci_' + (TEST ? 'test_' : '') + ((CFG && CFG.id) || 'default'); }
   function prepCheckin(cfg, cp) {
     CI = cp;
     $('ciTitle').textContent = cfg.title || '';
     $('ciCp').textContent = cp.name;
     $('ciWhen').textContent = 'เปิดลงทะเบียนถึง ' + String(cp.end).slice(11) + ' น.' + (cp.due ? ' (ตามกำหนดการ ' + cp.due + ' น.)' : '');
+    $('ciArea').querySelector('.badge').textContent = TEST ? '🧪 โหมดทดสอบ' : 'ลงทะเบียนวันงาน';
+    clearTimeout(prepCheckin.t);
+    var early = !TEST && new Date() < cpTime(cp.start);
+    show('ciWait', early);
+    if (early) {
+      var M = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'], m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}:\d{2})$/.exec(cp.start) || [];
+      $('ciWait').textContent = '⏰ ยังไม่ถึงเวลาลงทะเบียน\nจุดนี้เปิด ' + (+m[3]) + ' ' + M[+m[2] - 1] + ' ' + (+m[1] + 543) + ' เวลา ' + m[4] + ' น.\nสแกน QR อีกครั้งเมื่อถึงเวลา';
+      show('ciWho', false); show('ciForm', false);
+      prepCheckin.t = setTimeout(function () { if (CI === cp) prepCheckin(cfg, cp); }, Math.min(cpTime(cp.start) - new Date() + 500, 60000));
+      return;
+    }
+    show('ciSelfie', false);
     var saved = null; try { saved = JSON.parse(store(ciKey()) || 'null'); } catch (x) {}
     if (saved && (saved.phone || saved.sid)) { $('ciWhoName').textContent = saved.name || saved.phone; show('ciWho', true); show('ciForm', false); }
     else { show('ciWho', false); show('ciForm', true); }
@@ -724,7 +783,7 @@
   function ciSubmit(id) {
     $('ciErr').textContent = '';
     var btns = document.querySelectorAll('#ciArea .btn'); btns.forEach(function (b) { b.disabled = true; });
-    var data = { e: CFG.id, cp: CI.id, phone: id.phone, row: id.row, sid: id.sid, last4: id.last4, dev: devId(), k: QRK };
+    var data = { e: CFG.id, cp: CI.id, phone: id.phone, row: id.row, sid: id.sid, last4: id.last4, dev: devId(), k: QRK, selfie: id.selfie || null };
     var p = inGas
       ? new Promise(function (res, rej) { google.script.run.withSuccessHandler(res).withFailureHandler(rej).checkin(data); })
       : fetch(WEB_APP_URL, { method: 'POST', body: JSON.stringify(Object.assign({ action: 'checkin' }, data)) })
@@ -732,43 +791,108 @@
           .then(function (r) { if (!r.ok) throw new Error(r.error || 'ลงทะเบียนไม่สำเร็จ'); return r; });
     p.then(function (r) {
       store(ciKey(), JSON.stringify({ phone: id.phone, row: id.row, sid: id.sid, last4: id.last4, name: r.name }));
+      if (id.selfie) store(ciKey() + '_pic', id.selfie.thumb);
+      show('ciSelfie', false);
       var warn = /สาย|เพิ่ม/.test(r.status || ''), c = $('ciRes');
       c.className = 'card cires done' + (warn ? ' warn' : ''); c.innerHTML = '';
-      c.appendChild(el('div', 'ic', r.already ? '✓' : warn ? '!' : '✓'));
+      var pic = store(ciKey() + '_pic');
+      if (pic && /^data:image\/jpeg;base64,/.test(pic)) { var im = el('img', 'resPic'); im.src = pic; im.alt = ''; c.appendChild(im); }
+      else c.appendChild(el('div', 'ic', r.already ? '✓' : warn ? '!' : '✓'));
       c.appendChild(el('h2', '', r.already ? 'ลงทะเบียนไว้แล้ว' : 'ลงทะเบียนสำเร็จ'));
       c.appendChild(el('div', 'sub', r.cp));
       c.appendChild(el('div', 'nm', r.name));
       c.appendChild(el('div', 'sub', (r.already ? 'เมื่อ ' : 'เวลา ') + r.time));
-      if (r.status) c.appendChild(el('div', 'st', r.status));
+      if (r.status) c.appendChild(el('div', 'st', (r.test ? '🧪 ทดสอบ · ' : '') + r.status));
       if (r.van) c.appendChild(el('div', 'total', '🚐 ' + r.van));
       c.appendChild(el('p', 'sub', /เพิ่ม/.test(r.status || '') ? 'ระบบแจ้งเจ้าหน้าที่แล้ว กรุณาแสดงหน้าจอนี้กับเจ้าหน้าที่' : 'แสดงหน้าจอนี้กับเจ้าหน้าที่ได้'));
       show('ciCard', false); show('ciRes', true);
     }).catch(function (e) {
-      $('ciErr').textContent = (e && e.message) || 'ลงทะเบียนไม่สำเร็จ';
+      var m = (e && e.message) || 'ลงทะเบียนไม่สำเร็จ';
       btns.forEach(function (b) { b.disabled = false; });
+      if (/^NEED_SELFIE\|/.test(m)) { openSelfie(id, id.name || ''); return; }   // ยังไม่มีรูป → ให้ถ่ายก่อน
+      $('ciErr').textContent = m;
+      if ($('sfShot').src) $('sfGo').disabled = false;
     });
   }
+
+  // ---------- เซลฟี่: ถ่ายครั้งแรก ย่อในเครื่อง (ภาพ 480px + ภาพย่อ 96px) แล้วส่งพร้อมการยืนยัน ----------
+  var SF = { id: null, pic: null };
+  function openSelfie(id, name) {
+    SF.id = id; SF.pic = null;
+    $('sfName').textContent = name || '';
+    show('ciForm', false); show('ciWho', false); show('ciSelfie', true);
+    $('sfShot').removeAttribute('src'); show('sfShot', false); show('sfRetake', false); show('sfCam', true);
+    $('sfInfo').textContent = ''; $('sfGo').disabled = true; $('ciErr').textContent = '';
+    $('ciSelfie').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  function shrink(img, max, q, square) {
+    var w = img.naturalWidth || img.width, hh = img.naturalHeight || img.height, sx = 0, sy = 0, sw = w, sh = hh;
+    if (square) { var s = Math.min(w, hh); sx = (w - s) / 2; sy = (hh - s) / 2; sw = sh = s; }
+    var k = Math.min(1, max / Math.max(sw, sh)), cw = Math.round(sw * k), ch = Math.round(sh * k);
+    var cv = document.createElement('canvas'); cv.width = cw; cv.height = ch;
+    var g = cv.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(img, sx, sy, sw, sh, 0, 0, cw, ch);
+    var out = cv.toDataURL('image/jpeg', q);
+    return out;
+  }
+  function makePic(file) {
+    return new Promise(function (res, rej) {
+      if (!file || !/^image\//.test(file.type || 'image/')) return rej(new Error('กรุณาเลือกรูปภาพ'));
+      var url = URL.createObjectURL(file), img = new Image();
+      img.onload = function () {
+        try {
+          var full = shrink(img, 480, 0.72), q = 0.72;
+          while (full.length > 46000 && q > 0.35) { q -= 0.08; full = shrink(img, 480, q); }   // คุมขนาดไม่เกิน ~34 KB
+          var thumb = shrink(img, 96, 0.7, true);
+          URL.revokeObjectURL(url); res({ full: full, thumb: thumb });
+        } catch (e) { rej(e); }
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); rej(new Error('เปิดรูปไม่ได้ กรุณาถ่ายใหม่')); };
+      img.src = url;
+    });
+  }
+  $('sfCam').onclick = function () { $('sfFile').value = ''; $('sfFile').click(); };
+  $('sfRetake').onclick = $('sfCam').onclick;
+  $('sfFile').onchange = function () {
+    var f = this.files && this.files[0]; if (!f) return;
+    $('sfInfo').textContent = 'กำลังย่อรูป…';
+    makePic(f).then(function (p) {
+      SF.pic = p; $('sfShot').src = p.full; show('sfShot', true); show('sfRetake', true); show('sfCam', false);
+      $('sfInfo').textContent = '✓ รูปพร้อมแล้ว · ย่อเหลือ ' + Math.round(p.full.length * 0.75 / 1024) + ' KB';
+      $('sfGo').disabled = false;
+    }).catch(function (e) { $('sfInfo').textContent = '⚠️ ' + e.message; });
+  };
+  $('sfGo').onclick = function () {
+    if (!SF.pic || !SF.id) return;
+    this.disabled = true;
+    var id = Object.assign({}, SF.id, { selfie: SF.pic });
+    ciSubmit(id);
+  };
+  $('sfBack').onclick = function () { show('ciSelfie', false); show('ciForm', true); $('ciFound').innerHTML = ''; $('ciPhone').focus(); };
   $('ciGo').addEventListener('click', function () { ciSubmit(JSON.parse(store(ciKey()) || '{}')); });
   function lookup(phone) {
     return apiCall('lookup', { e: CFG.id, phone: phone, k: QRK }, function (r) { r.lookupPhone(CFG.id, phone, QRK); });
   }
   $('ciFind').addEventListener('click', function () {
-    var ph = $('ciPhone').value.replace(/\D/g, ''), box = $('ciFound'), btn = this;
+    var raw = $('ciPhone').value.trim(), box = $('ciFound'), btn = this;
+    var isPh = /\d/.test(raw) && !/[ก-๙a-z]/i.test(raw), ph = isPh ? raw.replace(/\D/g, '').replace(/^66(\d{9})$/, '0$1') : raw;
     $('ciErr').textContent = ''; box.innerHTML = '';
-    if (!/^0\d{8,9}$/.test(ph)) { $('ciErr').textContent = 'กรุณากรอกเบอร์โทร 9–10 หลัก ขึ้นต้นด้วย 0'; return $('ciPhone').focus(); }
+    if (isPh && !/^0\d{8,9}$/.test(ph)) { $('ciErr').textContent = 'เบอร์โทรไม่ครบ (9–10 หลัก ขึ้นต้นด้วย 0) หรือพิมพ์ชื่อ-นามสกุลแทน'; return $('ciPhone').focus(); }
+    if (!isPh && raw.replace(/\s/g, '').length < 4) { $('ciErr').textContent = 'กรุณาพิมพ์เบอร์โทร หรือ ชื่อ-นามสกุล'; return $('ciPhone').focus(); }
     btn.disabled = true; btn.textContent = 'กำลังค้นหา…';
     lookup(ph).then(function (r) {
       r.people.forEach(function (p) {
         var f = el('div', 'found');
+        if (r.via === 'name') f.appendChild(el('span', 'via', '👤 ค้นหาด้วยชื่อ'));
         f.appendChild(el('div', 'fn', p.name));
         f.appendChild(el('div', 'fd', p.faculty + ' · ' + p.major + ' · รุ่น ' + p.cohort + (p.travel ? ' · ' + p.travel : '') + ' · ' + p.attend));
         var b = el('button', 'btn big', '✅ ใช่ ฉันเอง · ลงทะเบียน'); b.type = 'button'; b.style.marginTop = '0';
-        b.onclick = function () { ciSubmit({ phone: ph, row: p.row }); };
+        b.onclick = function () { var id = { phone: ph, row: p.row, name: p.name }; if (p.needSelfie) openSelfie(id, p.name); else ciSubmit(id); };
         f.appendChild(b); box.appendChild(f);
       });
     }).catch(function (e) { $('ciErr').textContent = e.message; })
       .then(function () { btn.disabled = false; btn.textContent = '🔎 ค้นหาข้อมูลของฉัน'; });
   });
+  $('ciPhone').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); $('ciFind').click(); } });
   function devId() {
     var k = 'dev_id', v = store(k);
     if (!v) { v = Date.now().toString(36) + Math.random().toString(36).slice(2, 10); store(k, v); }
@@ -955,7 +1079,7 @@
       shipping: $('shipping').value, transfer: $('transfer').value,
       payDate: $('payDate').value,
       slip: attending && S.payment && S.slip ? slipData : null,
-      website: $('website').value
+      website: $('website').value, k: QRK
     };
     if (!validate(d)) return;
 
@@ -973,6 +1097,7 @@
         } else {
           $('doneMsg').textContent = 'บันทึกเหตุผลที่ไม่สามารถเข้าร่วมแล้ว';
         }
+        if (r.test) $('doneMsg').textContent = '🧪 ทดสอบ: บันทึกในแท็บทดลองแล้ว (ไม่นับเป็นข้อมูลจริง) · ' + $('doneMsg').textContent;
         window.scrollTo(0, 0);
       } else {
         throw new Error((r && r.error) || 'เกิดข้อผิดพลาดจากเซิร์ฟเวอร์');
