@@ -86,7 +86,7 @@
     .wrap{padding:10px}
     h1{font-size:16px}
     .top{gap:6px}.top button{padding:7px 10px;font-size:13px}
-    .kpis{grid-template-columns:repeat(3,1fr);gap:6px;position:sticky;top:54px;z-index:4;background:var(--bg);padding:4px 0}
+    .kpis{grid-template-columns:repeat(3,1fr);gap:6px;position:sticky;top:0;z-index:4;background:var(--bg);padding:4px 0}
     .kpi{padding:8px;border-top-width:3px}
     .kh{flex-direction:column;gap:2px;align-items:flex-start}
     .kt{font-size:12.5px;line-height:1.2}
@@ -116,51 +116,15 @@
     .poster .qr img,.poster .qr canvas{width:95mm!important;height:95mm!important}
     .row{page-break-inside:avoid}
   }
-
-  /* ===== แถบนำทางเจ้าหน้าที่ ===== */
-  .snav{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.92);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
-        border-bottom:1px solid #e3e9f2;box-shadow:0 2px 12px rgba(20,50,100,.06);padding:8px max(12px,env(safe-area-inset-left)) 8px max(12px,env(safe-area-inset-right))}
-  .snav-in{max-width:1100px;margin:0 auto;display:flex;align-items:center;gap:10px}
-  .snav a{text-decoration:none;font-family:inherit;-webkit-tap-highlight-color:transparent}
-  .snav-home{display:inline-flex;align-items:center;gap:6px;flex:none;padding:8px 14px 8px 10px;border-radius:999px;
-        background:linear-gradient(135deg,#1e5aa8,#2f7fd6);color:#fff!important;font-weight:700;font-size:14px;box-shadow:0 3px 10px rgba(30,90,168,.28);transition:transform .15s,box-shadow .15s}
-  .snav-home:hover{transform:translateY(-1px);box-shadow:0 5px 14px rgba(30,90,168,.35)}
-  .snav-home:active{transform:scale(.96)}
-  .snav-home svg{width:18px;height:18px}
-  .snav-tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-left:auto;padding:2px}
-  .snav-tabs::-webkit-scrollbar{display:none}
-  .snav-tab{flex:none;display:inline-flex;align-items:center;gap:5px;padding:7px 12px;border-radius:999px;font-size:13.5px;font-weight:600;
-        color:#3c4b61!important;background:#f1f5fb;border:1px solid #e1e8f3;transition:background .15s,color .15s}
-  .snav-tab:hover{background:#e6eefa}
-  .snav-tab.on{background:#eaf2fd;color:#1e5aa8!important;border-color:#9cc0ee;box-shadow:inset 0 0 0 1px #9cc0ee}
-  .snav a:focus-visible{outline:3px solid #f0b429;outline-offset:2px}
-  @media (max-width:560px){.snav-home{padding:8px 12px 8px 8px;font-size:13.5px}.snav-tab .tl{display:none}.snav-tab{padding:7px 11px;font-size:16px}.snav-tab.on .tl{display:inline;font-size:13px}}
-  @media print{.snav{display:none!important}}
 </style>
 </head>
 <body>
-<nav class="snav" aria-label="เมนูเจ้าหน้าที่"><div class="snav-in">
-  <a class="snav-home" id="snavHome" href="./" aria-label="กลับเมนูหลัก"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg><span>เมนูหลัก</span></a>
-  <div class="snav-tabs"><a class="snav-tab on" data-p="staff.html" href="staff.html" aria-current="page" title="เช็คชื่อ" aria-label="เช็คชื่อ"><span aria-hidden="true">📋</span><span class="tl">เช็คชื่อ</span></a><a class="snav-tab" data-p="report.html" href="report.html" title="รายงาน" aria-label="รายงาน"><span aria-hidden="true">📊</span><span class="tl">รายงาน</span></a><a class="snav-tab" data-p="admin.html" href="admin.html" title="หลังบ้าน" aria-label="หลังบ้าน"><span aria-hidden="true">⚙️</span><span class="tl">หลังบ้าน</span></a></div>
-</div></nav>
-<script>
-  (function () { // ลิงก์ไปหน้าเมนูหลัก/หน้าเจ้าหน้าที่อื่น (คงกิจกรรม ?e= เดิม · ใน Apps Script เปิดเต็มหน้าต่าง)
-    var S = 'https://sukonteam.github.io/seminar69/', e = '';
-    try { e = new URLSearchParams(location.search).get('e') || ''; } catch (x) {}
-    var q = e ? '?e=' + encodeURIComponent(e) : '';
-    var inGas = !/github\.io$/.test(location.hostname);
-    document.getElementById('snavHome').href = S + q;
-    Array.prototype.forEach.call(document.querySelectorAll('.snav-tab'), function (a) { a.href = S + a.getAttribute('data-p') + (a.getAttribute('data-p') === 'admin.html' ? '' : q); });
-    if (inGas) Array.prototype.forEach.call(document.querySelectorAll('.snav a'), function (a) { a.target = '_top'; });
-  })();
-</script>
 <div class="wrap">
   <div id="loginArea" class="card login">
     <div style="font-size:40px">📋</div>
     <h2 style="margin:6px 0 4px">เจ้าหน้าที่ลงทะเบียน</h2>
     <p class="upd">ใช้รหัสผ่านเดียวกับหน้ารายงาน</p>
-    <form id="loginForm"><div style="position:relative"><input type="password" id="pw" placeholder="รหัสผ่าน" autocomplete="current-password" style="width:100%;padding-right:48px">
-      <button type="button" id="eye" aria-label="แสดงรหัสผ่าน" style="position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:none;font-size:20px;cursor:pointer;padding:4px 6px">👁️</button></div>
+    <form id="loginForm"><input type="password" id="pw" placeholder="รหัสผ่าน" autocomplete="current-password">
       <button class="b1" style="width:100%;margin-top:10px" id="loginBtn">เข้าสู่ระบบ</button></form>
     <div id="loginErr" style="color:var(--err);margin-top:8px;min-height:20px"></div>
   </div>
@@ -201,22 +165,6 @@
   try { E = new URLSearchParams(location.search).get('e') || ''; } catch (e) {}
   function el(t, c, x) { var e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }
   function ss(k, v) { try { if (v === undefined) return sessionStorage.getItem(k); if (v === null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, v); } catch (e) { return null; } }
-  // เข้าสู่ระบบครั้งเดียวใช้ได้ทุกหน้า (เช็คชื่อ/รายงาน/หลังบ้าน) · จำไว้ 12 ชม. · กด "ออก" = ออกทุกหน้า
-  var SSO_KEY = 'sem_pw', SSO_TTL = 12 * 3600 * 1000;
-  var ss0 = ss;
-  ss = function (k, v) {
-    if (k !== 'spw' && k !== 'rpw' && k !== 'apw') return ss0(k, v);
-    try {
-      if (v === undefined) {
-        var o = JSON.parse(localStorage.getItem(SSO_KEY) || 'null');
-        if (!o || Date.now() - o.t > SSO_TTL) { localStorage.removeItem(SSO_KEY); return null; }
-        return o.p;
-      }
-      if (v !== null) localStorage.setItem(SSO_KEY, JSON.stringify({ p: v, t: Date.now() }));
-      // v === null (รหัสไม่ผ่านในหน้านี้) → ไม่ลบ เพื่อไม่ให้หน้าอื่นหลุด
-    } catch (e) { return null; }
-  };
-  function ssOut() { try { localStorage.removeItem(SSO_KEY); } catch (e) {} }
   function flash(t, ok) { var m = $('msg'); m.textContent = t; m.className = 'msg ' + (ok ? 'ok' : 'bad'); clearTimeout(flash.t); flash.t = setTimeout(function () { m.classList.add('hide'); }, 4000); }
 
   function api(p) {
@@ -252,18 +200,16 @@
   // ---------- login ----------
   function login(p, silent) {
     pw = p; $('loginBtn').disabled = true; $('loginErr').textContent = '';
+    $('loginBtn').textContent = '⏳ กำลังตรวจสอบ… (ครั้งแรกอาจใช้ 10–20 วินาที)';
     busy = false;
-    // ตรวจรหัสอย่างเดียวก่อน (เร็ว) แล้วค่อยโหลดรายชื่อ
-    api({ op: 'auth' }).catch(function (e) { if (e.message !== 'คำสั่งไม่ถูกต้อง') throw e; }).then(function () {
+    load(true).then(function () {
+      $('loginBtn').textContent = 'เข้าสู่ระบบ';
       ss('spw', p); $('loginArea').classList.add('hide'); $('app').classList.remove('hide');
-      $('panel').textContent = 'กำลังโหลดรายชื่อ…';
-      load().catch(function () {});
       timer = setInterval(function () { if ($('auto').checked && !document.hidden) load(true).catch(function () {}); }, 30000);
-    }).catch(function (e) { ss('spw', null); $('loginErr').textContent = silent ? '' : e.message; $('loginBtn').disabled = false; });
+    }).catch(function (e) { ss('spw', null); $('loginErr').textContent = silent ? '' : e.message; $('loginBtn').disabled = false; $('loginBtn').textContent = 'เข้าสู่ระบบ'; });
   }
-  $('eye').onclick = function () { var i = $('pw'), show = i.type === 'password'; i.type = show ? 'text' : 'password'; this.textContent = show ? '🙈' : '👁️'; };
   $('loginForm').onsubmit = function (e) { e.preventDefault(); if ($('pw').value) login($('pw').value); };
-  $('logout').onclick = function () { ssOut(); location.reload(); };
+  $('logout').onclick = function () { ss('spw', null); location.reload(); };
   $('reload').onclick = function () { load(); };
   $('pwBtn').onclick = function () { ['pw_cur', 'pw_admin', 'pw_staff'].forEach(function (i) { $(i).value = ''; }); $('pw_cur').value = pw; $('pwErr').textContent = ''; $('pwArea').classList.remove('hide'); };
   $('pwCancel').onclick = function () { $('pwArea').classList.add('hide'); };
@@ -466,21 +412,7 @@
     var tools = el('div', 'tools');
     tools.appendChild(btn('📱 เปิด QR เปลี่ยนทุก 30 วิ (เต็มจอ)', 'b1', openLiveQr));
     tools.appendChild(btn('🖨️ พิมพ์ป้าย QR', 'b2', function () { window.print(); }));
-    tools.appendChild(btn('🧪 QR ทดสอบ', 'b2', function () {
-      tb.classList.remove('hide'); tq.textContent = 'กำลังสร้าง QR…';
-      api({ op: 'qr' }).then(function (r) {
-        if (!r.test) { tq.textContent = 'กรุณาอัปเดต Code.gs + Deploy เวอร์ชันใหม่'; return; }
-        drawQr(tq, qrUrl(r.test), 220);
-        var a = el('a', '', 'เปิดลิงก์ทดสอบ'); a.href = qrUrl(r.test); a.target = '_blank'; tl.innerHTML = ''; tl.appendChild(a);
-      }).catch(function (e) { tq.textContent = e.message; });
-    }));
     P.appendChild(tools);
-    var tb = el('div', 'card hide noprint'); tb.style.textAlign = 'center'; tb.style.margin = '10px 0';
-    tb.appendChild(el('b', '', '🧪 QR ทดสอบ — ลงทะเบียนได้ทุกจุดทุกเวลา บันทึกแยกแท็บ "_ทดสอบ" ไม่ปนข้อมูลจริง'));
-    var tq = el('div', 'qr'); tq.style.margin = '10px auto'; tb.appendChild(tq);
-    var tl = el('p', 'upd'); tb.appendChild(tl);
-    tb.appendChild(el('p', 'upd', '⚠️ ใช้ทดสอบเท่านั้น อย่าส่งให้นักศึกษา'));
-    P.appendChild(tb);
     P.appendChild(el('p', 'upd', 'นักศึกษาลงทะเบียนได้เฉพาะเมื่อสแกน QR จากอาจารย์ · แบบเต็มจอเปลี่ยนรหัสทุก 30 วินาที ถ่ายรูปส่งต่อแล้วใช้ไม่ได้ · ป้ายกระดาษใช้รหัสคงที่'));
     var M = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
     var d = el('div', 'poster'), g = el('div', 'posters'); g.appendChild(d); P.appendChild(g);
@@ -591,56 +523,15 @@
   $('xls').onclick = function () {
     if (!D) return;
     var cps = D.event.checkpoints, maps = {}; cps.forEach(function (c) { maps[c.id] = recMap(c.id); });
-    var came = function (p) { return cps.some(function (c) { return maps[c.id][p.row]; }); };
-    // เฉพาะคนที่ไป (แจ้งเข้าร่วม) + คนที่ไม่ได้แจ้งแต่มาลงทะเบียนจริง · เรียงตามคณะ > สาขา > ชื่อ
-    var ppl = D.people.filter(function (p) { return p.attend || came(p); }).slice().sort(function (a, b) {
-      return (a.faculty || '').localeCompare(b.faculty || '', 'th') || (a.major || '').localeCompare(b.major || '', 'th') || (a.name || '').localeCompare(b.name || '', 'th');
+    var rows = D.people.map(function (p) {
+      var o = { 'ชื่อ-นามสกุล': p.name, 'รหัส': p.sid, 'เบอร์โทร': p.phone, 'คณะ': p.faculty, 'สาขา': p.major, 'รุ่น': p.cohort,
+                'ความประสงค์': p.attend ? 'เข้าร่วม' : 'ไม่เข้าร่วม', 'การเดินทาง': p.travel, 'คันรถ': p.van, 'ผู้ติดตาม': p.followers };
+      cps.forEach(function (c) { var r = maps[c.id][p.row]; o[c.name] = r ? r.status + ' ' + r.time : ''; });
+      return o;
     });
-    if (!ppl.length) { flash('ยังไม่มีผู้เข้าร่วม', false); return; }
-    var head = ['ลำดับ', 'ชื่อ-นามสกุล', 'รหัส', 'เบอร์โทร', 'คณะ', 'สาขา', 'รุ่น', 'การเดินทาง', 'คันรถ', 'ผู้ติดตาม']
-      .concat(cps.map(function (c) { return c.name; })).concat(['หมายเหตุ']);
-    var line = function (p, i) {
-      return [i, p.name, p.sid, p.phone, p.faculty, p.major, p.cohort, p.travel, p.van, p.followers]
-        .concat(cps.map(function (c) { var r = maps[c.id][p.row]; return r ? r.status + ' ' + r.time : (c.vanOnly && p.travel !== VAN ? '-' : 'ยังไม่มา'); }))
-        .concat([p.attend ? '' : 'ไม่ได้แจ้งเข้าร่วม แต่มาลงทะเบียน']);
-    };
-    var widths = function (ws, n) { ws['!cols'] = [6, 26, 13, 13, 22, 24, 10, 16, 9, 9].concat(cps.map(function () { return 24; })).concat([26]).slice(0, n).map(function (w) { return { wch: w }; }); };
-    var groupBy = function (list, key) { var g = {}, order = []; list.forEach(function (p) { var k = p[key] || '-'; if (!g[k]) { g[k] = []; order.push(k); } g[k].push(p); }); return { g: g, order: order }; };
-    // แผ่นรายชื่อแบ่งกลุ่มตามสาขา (มีหัวกลุ่ม)
-    var sheetOf = function (list) {
-      var aoa = [head], F = groupBy(list, 'faculty');
-      F.order.forEach(function (f) {
-        var M = groupBy(F.g[f], 'major');
-        M.order.forEach(function (m) {
-          aoa.push(['▶ ' + f + ' · ' + m + ' (' + M.g[m].length + ' คน)']);
-          M.g[m].forEach(function (p, i) { aoa.push(line(p, i + 1)); });
-        });
-      });
-      var ws = XLSX.utils.aoa_to_sheet(aoa); widths(ws, head.length);
-      ws['!autofilter'] = { ref: 'A1:' + XLSX.utils.encode_col(head.length - 1) + '1' };
-      return ws;
-    };
-    // สรุปจำนวนตามคณะ/สาขา
-    var sum = [['คณะ', 'สาขา', 'จำนวนคน', 'ผู้ติดตาม'].concat(cps.map(function (c) { return 'มาแล้ว: ' + c.name; }))], F = groupBy(ppl, 'faculty');
-    var tot = function (list) { return [list.length, list.reduce(function (s, p) { return s + (+p.followers || 0); }, 0)]
-      .concat(cps.map(function (c) { return list.filter(function (p) { return maps[c.id][p.row]; }).length; })); };
-    F.order.forEach(function (f) {
-      var M = groupBy(F.g[f], 'major');
-      M.order.forEach(function (m) { sum.push([f, m].concat(tot(M.g[m]))); });
-      sum.push(['รวม ' + f, ''].concat(tot(F.g[f])));
-    });
-    sum.push(['รวมทั้งหมด', ''].concat(tot(ppl)));
-    var wsS = XLSX.utils.aoa_to_sheet(sum); wsS['!cols'] = [26, 26, 10, 10].concat(cps.map(function () { return 22; })).map(function (w) { return { wch: w }; });
-
-    var wb = XLSX.utils.book_new(), used = {};
-    XLSX.utils.book_append_sheet(wb, wsS, 'สรุปตามคณะ-สาขา');
-    XLSX.utils.book_append_sheet(wb, sheetOf(ppl), 'รายชื่อทั้งหมด');
-    F.order.forEach(function (f) { // 1 แผ่นต่อ 1 คณะ
-      var n = String(f).replace(/[\\\/\?\*\[\]:]/g, ' ').slice(0, 28), k = n, i = 2;
-      while (used[k]) k = n.slice(0, 26) + ' ' + (i++);
-      used[k] = 1; XLSX.utils.book_append_sheet(wb, sheetOf(F.g[f]), k);
-    });
-    XLSX.writeFile(wb, 'ผู้เข้าร่วม_' + D.event.id + '_' + new Date().toISOString().slice(0, 10) + '.xlsx');
+    var wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), 'เช็คชื่อ');
+    XLSX.writeFile(wb, 'เช็คชื่อ_' + D.event.id + '_' + new Date().toISOString().slice(0, 10) + '.xlsx');
   };
 
   var saved = ss('spw'); if (saved) login(saved, true);
