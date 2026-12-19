@@ -183,7 +183,6 @@
       <div><h1 id="title">เช็คชื่อ</h1><div class="upd" id="upd"></div></div>
       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
         <label class="upd"><input type="checkbox" id="auto" checked style="padding:0"> อัปเดตอัตโนมัติทุก 30 วิ</label>
-        <label class="upd" title="ดูผลจากการทดลอง (QR ทดสอบ / ปุ่มทดลองในหลังบ้าน)"><input type="checkbox" id="testMode" style="padding:0"> 🧪 ดูข้อมูลทดลอง</label>
         <button class="b2" id="reload">🔄 รีเฟรช</button>
         <button class="b2" id="xls">📊 Excel</button>
         <button class="b2" id="pwBtn">🔑 เปลี่ยนรหัสผ่าน</button>
@@ -317,8 +316,7 @@
   $('loginForm').onsubmit = function (e) { e.preventDefault(); if ($('pw').value) login($('pw').value); };
   $('logout').onclick = function () { ssOut(); location.reload(); };
   $('reload').onclick = function () { load(); };
-  try { if (new URLSearchParams(location.search).get('test') === '1') $('testMode').checked = true; } catch (x) {}
-  $('testMode').onchange = function () { picSig = ''; PICS = {}; load(); };
+
   $('pwBtn').onclick = function () { ['pw_cur', 'pw_admin', 'pw_staff'].forEach(function (i) { $(i).value = ''; }); $('pw_cur').value = pw; $('pwErr').textContent = ''; $('pwArea').classList.remove('hide'); };
   $('pwCancel').onclick = function () { $('pwArea').classList.add('hide'); };
   $('pwSave').onclick = function () {
@@ -547,7 +545,7 @@
     var tools = el('div', 'tools');
     tools.appendChild(btn('📱 เปิด QR เปลี่ยนทุก 2 นาที (เต็มจอ)', 'b1', openLiveQr));
     tools.appendChild(btn('🖨️ พิมพ์ป้าย QR', 'b2', function () { window.print(); }));
-    tools.appendChild(btn('🧪 QR ทดสอบ', 'b2', function () {
+    if (false) tools.appendChild(btn('🧪 QR ทดสอบ', 'b2', function () {   // ปิดปุ่มทดลอง (19 ธ.ค. 2569: ใช้งานจริงทั้งหมด)
       tb.classList.remove('hide'); tq.textContent = 'กำลังสร้าง QR…';
       api({ op: 'qr' }).then(function (r) {
         if (!r.test) { tq.textContent = 'กรุณาอัปเดต Code.gs + Deploy เวอร์ชันใหม่'; return; }

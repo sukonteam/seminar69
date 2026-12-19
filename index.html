@@ -453,7 +453,8 @@
     if (QRK) sessionStorage.setItem('qrk', JSON.stringify({ k: QRK, t: Date.now() }));
     else { var sk = JSON.parse(sessionStorage.getItem('qrk') || 'null'); if (sk && Date.now() - sk.t < 110000) QRK = sk.k; }
   } catch (x) {}
-  var TEST = /^t/.test(QRK); // QR ทดสอบจากหน้าเจ้าหน้าที่
+  var TEST_QR_IS_REAL = true; // 19 ธ.ค. 2569: ป้าย QR ทดสอบใช้ลงทะเบียนจริง (ต้องตรงกับ Code.gs)
+  var TEST = /^t/.test(QRK) && !TEST_QR_IS_REAL; // QR ทดสอบจากหน้าเจ้าหน้าที่
   // โหมดทดลอง: ใส่ข้อมูลตัวอย่างให้อัตโนมัติ (แก้ไขได้) ผู้ทดสอบไม่ต้องคิดเองว่าต้องกรอกอะไร
   var SAMPLE = { name: 'นายทดลอง ระบบ', sid: '6700000', phone: '0800000000', nameQ: 'ทดลอง ระบบ' };
   function pick(name, value) { var r = document.querySelector('input[name="' + name + '"][value="' + value + '"]') || document.querySelector('input[name="' + name + '"]'); if (r && !r.checked) r.click(); }

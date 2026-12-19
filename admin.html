@@ -175,7 +175,7 @@
       <div id="evList"></div>
 
       <div class="card" id="editor">
-        <div class="tbox" id="tbox">
+        <div class="tbox hide" id="tbox">
           <h3>🧪 ดูตัวอย่าง / ทดลองทำเหมือนจริง</h3>
           <div class="hint">ทำได้ทุกขั้นตอนเหมือนนักศึกษาจริง · ไม่จำกัดเวลา · ข้อมูลบันทึกแยกแท็บ <b>_ทดสอบ</b> ไม่นับในยอด/รายงาน/LINE</div>
           <div class="tgrid" id="tgrid"></div>
@@ -393,8 +393,7 @@
   }
   function renderTest() {
     var g = $('tgrid'); g.innerHTML = '';
-    $('tbox').classList.toggle('hide', !!isNew);
-    if (isNew || !cur) return;
+    $('tbox').classList.add('hide'); return;   // ปิดปุ่มทดลอง (19 ธ.ค. 2569: ใช้งานจริงทั้งหมด)
     var id = cur.id, items = [['📝', 'แบบสำรวจ', 'กรอกและส่งได้จริง', 'v=form']];
     (cur.checkpoints || []).forEach(function (c, i) { items.push([['🚐', '📄', '🏛️'][i] || '📍', 'สแกนจุด ' + (i + 1), c.name, 'cp=' + encodeURIComponent(c.id)]); });
     if (cur.evaluation) items.push(['⭐', 'แบบประเมิน', 'ให้คะแนนและส่งได้', 'v=ev']);
