@@ -31,12 +31,14 @@
   .err{color:var(--err);font-weight:600;min-height:22px;margin-top:8px}
   .ok{text-align:center}.ok .ic{font-size:54px}.ok h2{color:var(--ok);margin:4px 0}
   .hide{display:none!important}
+  .back{display:inline-block;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:99px;padding:3px 12px;font-size:13px;text-decoration:none;margin-bottom:10px}.back:hover{background:rgba(255,255,255,.28)}
   .note{background:var(--soft);color:#24456f;border-radius:10px;padding:10px 12px;font-size:13.5px}
 </style>
 </head>
 <body>
 <div class="wrap">
   <div class="hero">
+    <a class="back" id="backLink" href="index.html">← เมนูหลัก</a>
     <h1>📸 ส่งรูปเข้าทำเนียบ</h1>
     <p>สัมมนาวิชาการ 19–20 ธันวาคม 2569 · มหาวิทยาลัยปทุมธานี</p>
   </div>
@@ -77,6 +79,7 @@
 </div>
 
 <script>
+  try { var _e = new URLSearchParams(location.search).get('e'); if (_e) document.getElementById('backLink').href = 'index.html?e=' + encodeURIComponent(_e); } catch (x) {}
   // URL ของ Web App (ต้องตรงกับใน index.html)
   var WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbyVBgO6JyiW8T-3afDmLqV143ANGXbub-l2ee2O4GOOsxB6S4ILwywefFyhEKzseyk/exec';
   var EV = ''; try { EV = new URLSearchParams(location.search).get('e') || ''; } catch (e) {}

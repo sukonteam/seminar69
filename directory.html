@@ -45,6 +45,7 @@
   .zoom b{font-size:19px}.zoom span{color:#cfdcf0}
   .zoom button{font:inherit;font-weight:700;background:#fff;border:0;border-radius:99px;padding:8px 22px;cursor:pointer;margin-top:6px}
   .hide{display:none!important}
+  .back{display:inline-block;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:99px;padding:3px 12px;font-size:13px;text-decoration:none;margin-bottom:10px}.back:hover{background:rgba(255,255,255,.28)}
   .prog{font-size:14px;color:var(--mut)}
 </style>
 </head>
@@ -60,7 +61,7 @@
 
   <div id="app" class="hide">
     <div class="hero">
-      <div><h1>🪪 ทำเนียบผู้เข้าร่วมสัมมนาวิชาการ</h1><p id="sub">มหาวิทยาลัยปทุมธานี · 19–20 ธันวาคม 2569</p></div>
+      <div><a class="back" id="backLink" href="index.html">← เมนูหลัก</a><h1>🪪 ทำเนียบผู้เข้าร่วมสัมมนาวิชาการ</h1><p id="sub">มหาวิทยาลัยปทุมธานี · 19–20 ธันวาคม 2569</p></div>
       <div class="stat"><div><b id="sAll">0</b><span>ผู้เข้าร่วม</span></div><div><b id="sPic">0</b><span>มีรูปแล้ว</span></div></div>
     </div>
     <div class="bar">
@@ -76,6 +77,7 @@
 </div>
 
 <script>
+  try { var _e = new URLSearchParams(location.search).get('e'); if (_e) document.getElementById('backLink').href = 'index.html?e=' + encodeURIComponent(_e); } catch (x) {}
   // URL ของ Web App (ต้องตรงกับใน index.html)
   var WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbyVBgO6JyiW8T-3afDmLqV143ANGXbub-l2ee2O4GOOsxB6S4ILwywefFyhEKzseyk/exec';
   var EV = ''; try { EV = new URLSearchParams(location.search).get('e') || ''; } catch (e) {}

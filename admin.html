@@ -574,7 +574,10 @@
     if (!ev.title.trim()) return flash('กรุณาใส่ชื่อกิจกรรม', false);
     btn.disabled = true; btn.textContent = 'กำลังบันทึก…';
     api({ op: 'save', event: ev, isNew: isNew }).then(function (r) {
-      events = r.events; select(ev.id); flash('บันทึกแล้ว ✓ ฟอร์มจะอัปเดตภายในไม่กี่นาที', true);
+      events = r.events; select(ev.id);
+      var sv = (r.events || []).filter(function (x) { return x.id === ev.id; })[0];
+      if (sv && !sv.menu) return flash('⚠️ ปุ่มหน้าหลักยังไม่ถูกบันทึก: เซิร์ฟเวอร์ยังใช้ Code.gs เวอร์ชันเก่า (ไม่มี cleanMenu_) — วาง Code.gs ล่าสุดแล้ว Deploy → New version', false);
+      flash('บันทึกแล้ว ✓ ฟอร์มจะอัปเดตภายในไม่กี่นาที', true);
     }).catch(function (e) { flash(e.message || 'บันทึกไม่สำเร็จ', false); })
       .then(function () { btn.disabled = false; btn.textContent = '💾 บันทึก'; });
   };
