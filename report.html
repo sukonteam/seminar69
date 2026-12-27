@@ -54,6 +54,14 @@
   .pill.y{background:#e3f5ec;color:var(--ok)}.pill.n{background:#fdecea;color:var(--err)}
   .empty{text-align:center;color:var(--mut);padding:30px}
   .hide{display:none!important}
+  /* รูปเซลฟี่ผู้ลงทะเบียนวันงาน */
+  td.pic{width:52px;padding:4px 6px}
+  td.pic img{width:44px;height:44px;border-radius:8px;object-fit:cover;display:block;border:2px solid var(--ok);cursor:zoom-in}
+  .zoom{position:fixed;inset:0;z-index:99;background:rgba(10,20,35,.82);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:20px}
+  .zoom img{max-width:min(92vw,480px);max-height:75vh;border-radius:14px;background:#222}
+  .zoom div{color:#fff;font-weight:700;font-size:17px;text-align:center}
+  .zoom button{background:#fff;border:0;border-radius:99px;padding:8px 22px;font:inherit;font-weight:700;cursor:pointer}
+  @media print{td.pic img{width:40px;height:40px;border-width:1px}}
 
   @media (max-width:820px){.filters{grid-template-columns:1fr 1fr}.filters .q{grid-column:1/-1}}
   @media print{
@@ -137,6 +145,7 @@
           <option value="">สถานะ: ทั้งหมด</option>
           <option value="เข้าร่วม">เข้าร่วม</option>
           <option value="ไม่สามารถเข้าร่วมได้">ไม่สามารถเข้าร่วมได้</option>
+          <option value="__went">📸 เฉพาะคนที่ไปงาน (ลงทะเบียนแล้ว)</option>
         </select>
       </div>
       <div class="actions">
@@ -213,7 +222,7 @@
         raw = data || [];
         $('loginArea').classList.add('hide'); $('app').classList.remove('hide');
         $('upd').textContent = 'อัปเดตล่าสุด ' + new Date().toLocaleString('th-TH');
-        buildFilters(); apply();
+        buildFilters(); apply(); loadPics(password);
       }).catch(function (e) {
         ss('rpw', null);
         $('loginArea').classList.remove('hide'); $('app').classList.add('hide');
@@ -237,6 +246,44 @@
       }, function () { throw new Error('เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ กรุณาลองใหม่'); });
   }
 
+  // ---------- รูปเซลฟี่ (ดึงจากระบบเช็คชื่อ ใช้รหัสผ่านเดียวกัน) ----------
+  var PIC = {}, WENT = {}, ROWS = {};
+  function keyOf(name, phone) {
+    var n = String(name || '').toLowerCase().replace(/^(นางสาว|นาง|นาย|น\.ส\.|นส\.?)\s*/, '').replace(/[\s.]/g, '');
+    return String(phone || '').replace(/\D/g, '') + '|' + n;
+  }
+  function staffCall(p) {
+    p.action = 'staff'; p.password = pw; p.e = EV;
+    return fetch(WEB_APP_URL, { method: 'POST', body: JSON.stringify(p) }).then(function (r) { return r.json(); })
+      .then(function (r) { if (!r || !r.ok) throw new Error((r && r.error) || 'โหลดรูปไม่สำเร็จ'); return r; });
+  }
+  function loadPics() {
+    Promise.all([staffCall({ op: 'status' }), staffCall({ op: 'selfies' })]).then(function (x) {
+      var st = x[0], pics = x[1].pics || {}, came = {};
+      (st.records || []).forEach(function (r) { came[r.row] = 1; });
+      PIC = {}; WENT = {}; ROWS = {};
+      (st.people || []).forEach(function (p) {
+        var k = keyOf(p.name, p.phone), kp = keyOf('', p.phone);
+        if (came[p.row]) { WENT[k] = WENT[kp] = 1; }
+        if (pics[p.row]) { PIC[k] = PIC[kp] = pics[p.row]; ROWS[k] = ROWS[kp] = p.row; }
+      });
+      apply();
+    }).catch(function () {});
+  }
+  function picOf(d) { return PIC[keyOf(d['ชื่อ-นามสกุล'], d['เบอร์โทรศัพท์'])] || PIC[keyOf('', d['เบอร์โทรศัพท์'])] || ''; }
+  function rowOf(d) { return ROWS[keyOf(d['ชื่อ-นามสกุล'], d['เบอร์โทรศัพท์'])] || ROWS[keyOf('', d['เบอร์โทรศัพท์'])] || 0; }
+  function went(d) { return !!(WENT[keyOf(d['ชื่อ-นามสกุล'], d['เบอร์โทรศัพท์'])] || WENT[keyOf('', d['เบอร์โทรศัพท์'])]); }
+  function zoomPic(i) {
+    var d = view[i]; if (!d) return;
+    var z = document.createElement('div'), im = document.createElement('img'), t = document.createElement('div'), b = document.createElement('button');
+    z.className = 'zoom'; im.src = picOf(d); im.alt = d['ชื่อ-นามสกุล']; t.textContent = d['ชื่อ-นามสกุล'] + ' · ' + (d['สาขา'] || ''); b.type = 'button'; b.textContent = 'ปิด';
+    z.appendChild(im); z.appendChild(t); z.appendChild(b);
+    z.onclick = function (e) { if (e.target === z || e.target === b) z.remove(); };
+    document.body.appendChild(z);
+    var row = rowOf(d);
+    if (row) staffCall({ op: 'selfie', row: row }).then(function (r) { if (r.pic) im.src = r.pic; }).catch(function () {});
+  }
+
   function fillSel(id, label, items) {
     var sel = $(id), cur = sel.value;
     sel.innerHTML = '';
@@ -257,7 +304,8 @@
       if (f && d['คณะ'] !== f) return false;
       if (m && d['สาขา'] !== m) return false;
       if (c && d['รุ่น/ปีการศึกษา'] !== c) return false;
-      if (s && d['ความประสงค์'] !== s) return false;
+      if (s === '__went') { if (!went(d)) return false; }
+      else if (s && d['ความประสงค์'] !== s) return false;
       if (q && (d['ชื่อ-นามสกุล'] + ' ' + d['รหัสนักศึกษา'] + ' ' + d['เบอร์โทรศัพท์']).toLowerCase().indexOf(q) < 0) return false;
       return true;
     });
@@ -272,7 +320,7 @@
   }
 
   function renderHead() {
-    $('thead').innerHTML = '<th>#</th>' + COLS.map(function (c) {
+    $('thead').innerHTML = '<th>#</th><th>รูป</th>' + COLS.map(function (c) {
       var arrow = sortKey === c[0] ? (sortDir > 0 ? ' ▲' : ' ▼') : '';
       return '<th data-k="' + esc(c[0]) + '">' + esc(c[1]) + arrow + '</th>';
     }).join('');
@@ -280,9 +328,11 @@
 
   function renderTable() {
     $('cnt').textContent = 'แสดง ' + view.length + ' จาก ' + raw.length + ' รายการ';
-    if (!view.length) { $('tbody').innerHTML = '<tr><td colspan="' + (COLS.length + 1) + '" class="empty">ไม่พบข้อมูล</td></tr>'; return; }
+    if (!view.length) { $('tbody').innerHTML = '<tr><td colspan="' + (COLS.length + 2) + '" class="empty">ไม่พบข้อมูล</td></tr>'; return; }
     $('tbody').innerHTML = view.map(function (d, i) {
-      return '<tr><td class="n">' + (i + 1) + '</td>' + COLS.map(function (c) {
+      var pic = picOf(d);
+      return '<tr><td class="n">' + (i + 1) + '</td><td class="pic">' + (/^data:image\/jpeg;base64,/.test(pic)
+        ? '<img src="' + pic + '" alt="' + esc(d['ชื่อ-นามสกุล']) + '" title="แตะเพื่อดูรูปเต็ม" data-i="' + i + '">' : '<span style="color:#b3bccb">-</span>') + '</td>' + COLS.map(function (c) {
         var v = d[c[0]];
         if (c[2] === 'st') return '<td><span class="pill ' + (v === 'เข้าร่วม' ? 'y' : 'n') + '">' + esc(v) + '</span></td>';
         if (c[2] === 'slip') return '<td class="nw">' + (/^https:\/\/drive\.google\.com\//.test(v || '')
@@ -340,6 +390,7 @@
   $('logoutBtn').addEventListener('click', function () { ssOut(); pw = ''; raw = []; location.reload(); });
   $('xlsBtn').addEventListener('click', exportExcel);
   ['q', 'fFac', 'fMaj', 'fCoh', 'fSt'].forEach(function (id) { $(id).addEventListener('input', apply); $(id).addEventListener('change', apply); });
+  $('tbody').addEventListener('click', function (e) { var t = e.target; if (t && t.tagName === 'IMG' && t.getAttribute('data-i') !== null) zoomPic(+t.getAttribute('data-i')); });
   $('thead').addEventListener('click', function (e) {
     var k = e.target.closest('th') && e.target.closest('th').dataset.k; if (!k) return;
     if (sortKey === k) sortDir = -sortDir; else { sortKey = k; sortDir = 1; }
