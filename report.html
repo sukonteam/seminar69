@@ -247,7 +247,7 @@
   }
 
   // ---------- รูปเซลฟี่ (ดึงจากระบบเช็คชื่อ ใช้รหัสผ่านเดียวกัน) ----------
-  var PIC = {}, WENT = {}, ROWS = {};
+  var PIC = {}, WENT = {}, ROWS = {}, SCAN = {}, CPS = [];
   function keyOf(name, phone) {
     var n = String(name || '').toLowerCase().replace(/^(นางสาว|นาง|นาย|น\.ส\.|นส\.?)\s*/, '').replace(/[\s.]/g, '');
     return String(phone || '').replace(/\D/g, '') + '|' + n;
@@ -259,12 +259,12 @@
   }
   function loadPics() {
     Promise.all([staffCall({ op: 'status' }), staffCall({ op: 'selfies' })]).then(function (x) {
-      var st = x[0], pics = x[1].pics || {}, came = {};
-      (st.records || []).forEach(function (r) { came[r.row] = 1; });
-      PIC = {}; WENT = {}; ROWS = {};
+      var st = x[0], pics = x[1].pics || {}, came = {}, byRow = {};
+      (st.records || []).forEach(function (r) { came[r.row] = 1; (byRow[r.row] = byRow[r.row] || {})[r.cp] = r; });
+      PIC = {}; WENT = {}; ROWS = {}; SCAN = {}; CPS = (st.event && st.event.checkpoints) || [];
       (st.people || []).forEach(function (p) {
         var k = keyOf(p.name, p.phone), kp = keyOf('', p.phone);
-        if (came[p.row]) { WENT[k] = WENT[kp] = 1; }
+        if (came[p.row]) { WENT[k] = WENT[kp] = 1; SCAN[k] = SCAN[kp] = byRow[p.row]; }
         if (pics[p.row]) { PIC[k] = PIC[kp] = pics[p.row]; ROWS[k] = ROWS[kp] = p.row; }
       });
       apply();
@@ -365,7 +365,51 @@
       '<div class="st o"><b>' + shirtN + '</b><span>สั่งเสื้อ</span>' + (chips ? '<div class="chips">' + chips + '</div>' : '') + '</div>';
   }
 
-  function exportExcel() {
+  // ---------- Excel พร้อมรูป (ExcelJS) · โหลดไม่ได้ → ใช้แบบเดิม ----------
+  function loadExcelJS() {
+    return window.ExcelJS ? Promise.resolve() : new Promise(function (res, rej) {
+      var sc = document.createElement('script'); sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js';
+      sc.onload = res; sc.onerror = rej; document.head.appendChild(sc);
+    });
+  }
+  function scanOf(d) { return SCAN[keyOf(d['ชื่อ-นามสกุล'], d['เบอร์โทรศัพท์'])] || SCAN[keyOf('', d['เบอร์โทรศัพท์'])] || {}; }
+  function tm(t) { var x = new Date(t); return isNaN(x) ? String(t || '') : ('0' + x.getHours()).slice(-2) + ':' + ('0' + x.getMinutes()).slice(-2); }
+  function exportExcelPics() {
+    var btn = $('xlsBtn'), old = btn.textContent; btn.disabled = true; btn.textContent = 'กำลังสร้าง Excel…';
+    loadExcelJS().then(function () {
+      var wb = new ExcelJS.Workbook(), ws = wb.addWorksheet('รายชื่อพร้อมรูป', { views: [{ state: 'frozen', ySplit: 1 }] });
+      var cols = [['ลำดับ', 7], ['รูป', 11], ['ชื่อ-นามสกุล', 28], ['รหัสนักศึกษา', 17], ['เบอร์โทร', 13], ['คณะ', 14], ['สาขา', 16], ['รุ่น', 9],
+        ['สถานะ', 14], ['การเดินทาง', 16], ['ผู้ติดตาม', 9]].concat(CPS.map(function (c) { return [c.name, 18]; }))
+        .concat([['ยอด (บาท)', 11], ['สลิป', 12]]);
+      ws.columns = cols.map(function (c) { return { header: c[0], width: c[1] }; });
+      var h = ws.getRow(1); h.font = { bold: true, color: { argb: 'FFFFFFFF' } }; h.height = 32;
+      h.alignment = { vertical: 'middle', horizontal: 'center', wrapText: true };
+      h.eachCell(function (c) { c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF1A56A0' } }; });
+      view.forEach(function (d, i) {
+        var sc = scanOf(d), vals = [i + 1, '', d['ชื่อ-นามสกุล'], d['รหัสนักศึกษา'], d['เบอร์โทรศัพท์'], d['คณะ'], d['สาขา'], d['รุ่น/ปีการศึกษา'],
+          d['ความประสงค์'], d['การเดินทาง'], num(d['จำนวนผู้ติดตาม'])]
+          .concat(CPS.map(function (c) { var r = sc[c.id]; return r ? '✓ ' + tm(r.time) + (r.status ? ' · ' + r.status : '') : '-'; }))
+          .concat([num(d['ยอดที่ต้องชำระ (บาท)']), /^https:\/\/drive\.google\.com\//.test(d['สลิปการโอน'] || '') ? { text: 'ดูสลิป', hyperlink: d['สลิปการโอน'] } : '-']);
+        var row = ws.addRow(vals); row.height = 62; row.alignment = { vertical: 'middle', wrapText: true };
+        [1, 8, 11].forEach(function (n) { row.getCell(n).alignment = { vertical: 'middle', horizontal: 'center' }; });
+        var pic = picOf(d);
+        if (/^data:image\/jpeg;base64,/.test(pic)) {
+          var id = wb.addImage({ base64: pic, extension: 'jpeg' });
+          ws.addImage(id, { tl: { col: 1.08, row: i + 1.06 }, ext: { width: 74, height: 74 }, editAs: 'oneCell' });
+        }
+      });
+      ws.autoFilter = { from: { row: 1, column: 1 }, to: { row: 1, column: cols.length } };
+      return wb.xlsx.writeBuffer();
+    }).then(function (buf) {
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
+      a.download = 'รายชื่อพร้อมรูป_' + (EV || 'seminar69') + '_' + new Date().toISOString().slice(0, 10) + '.xlsx';
+      document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+    }).catch(function () { exportExcelPlain(); })
+      .then(function () { btn.disabled = false; btn.textContent = old; });
+  }
+  function exportExcel() { exportExcelPics(); }
+  function exportExcelPlain() {
     var rows = view.map(function (d, i) {
       var o = { 'ลำดับ': i + 1 };
       COLS.forEach(function (c) {
