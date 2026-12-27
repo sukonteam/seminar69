@@ -257,8 +257,11 @@
     return fetch(WEB_APP_URL, { method: 'POST', body: JSON.stringify(p) }).then(function (r) { return r.json(); })
       .then(function (r) { if (!r || !r.ok) throw new Error((r && r.error) || 'โหลดรูปไม่สำเร็จ'); return r; });
   }
+  function retry(p) { return staffCall(p).catch(function () { return staffCall(p); }); }
+  var picsP = null;
   function loadPics() {
-    Promise.all([staffCall({ op: 'status' }), staffCall({ op: 'selfies' })]).then(function (x) {
+    $('cnt').setAttribute('data-pic', 'กำลังโหลดรูป…'); showPicState();
+    picsP = retry({ op: 'status' }).then(function (st) { return retry({ op: 'selfies' }).then(function (sf) { return [st, sf]; }); }).then(function (x) {
       var st = x[0], pics = x[1].pics || {}, came = {}, byRow = {};
       (st.records || []).forEach(function (r) { came[r.row] = 1; (byRow[r.row] = byRow[r.row] || {})[r.cp] = r; });
       PIC = {}; WENT = {}; ROWS = {}; SCAN = {}; CPS = (st.event && st.event.checkpoints) || [];
@@ -267,9 +270,12 @@
         if (came[p.row]) { WENT[k] = WENT[kp] = 1; SCAN[k] = SCAN[kp] = byRow[p.row]; }
         if (pics[p.row]) { PIC[k] = PIC[kp] = pics[p.row]; ROWS[k] = ROWS[kp] = p.row; }
       });
-      apply();
-    }).catch(function () {});
+      $('cnt').setAttribute('data-pic', '📸 รูป ' + Object.keys(pics).length + ' รูป'); apply();
+      return true;
+    }).catch(function (e) { $('cnt').setAttribute('data-pic', '⚠️ โหลดรูปไม่สำเร็จ กด 🔄 รีเฟรช'); showPicState(); picsP = null; return false; });
+    return picsP;
   }
+  function showPicState() { var c = $('cnt'), t = c.getAttribute('data-pic'); if (t && c.textContent.indexOf(t) < 0) c.textContent = c.textContent.replace(/ · .*$/, '') + ' · ' + t; }
   function picOf(d) { return PIC[keyOf(d['ชื่อ-นามสกุล'], d['เบอร์โทรศัพท์'])] || PIC[keyOf('', d['เบอร์โทรศัพท์'])] || ''; }
   function rowOf(d) { return ROWS[keyOf(d['ชื่อ-นามสกุล'], d['เบอร์โทรศัพท์'])] || ROWS[keyOf('', d['เบอร์โทรศัพท์'])] || 0; }
   function went(d) { return !!(WENT[keyOf(d['ชื่อ-นามสกุล'], d['เบอร์โทรศัพท์'])] || WENT[keyOf('', d['เบอร์โทรศัพท์'])]); }
@@ -327,7 +333,7 @@
   }
 
   function renderTable() {
-    $('cnt').textContent = 'แสดง ' + view.length + ' จาก ' + raw.length + ' รายการ';
+    $('cnt').textContent = 'แสดง ' + view.length + ' จาก ' + raw.length + ' รายการ'; showPicState();
     if (!view.length) { $('tbody').innerHTML = '<tr><td colspan="' + (COLS.length + 2) + '" class="empty">ไม่พบข้อมูล</td></tr>'; return; }
     $('tbody').innerHTML = view.map(function (d, i) {
       var pic = picOf(d);
@@ -375,8 +381,13 @@
   function scanOf(d) { return SCAN[keyOf(d['ชื่อ-นามสกุล'], d['เบอร์โทรศัพท์'])] || SCAN[keyOf('', d['เบอร์โทรศัพท์'])] || {}; }
   function tm(t) { var x = new Date(t); return isNaN(x) ? String(t || '') : ('0' + x.getHours()).slice(-2) + ':' + ('0' + x.getMinutes()).slice(-2); }
   function exportExcelPics() {
-    var btn = $('xlsBtn'), old = btn.textContent; btn.disabled = true; btn.textContent = 'กำลังสร้าง Excel…';
-    loadExcelJS().then(function () {
+    var btn = $('xlsBtn'), old = btn.textContent; btn.disabled = true; btn.textContent = 'กำลังโหลดรูป…';
+    var ready = (CPS.length && Object.keys(PIC).length) ? Promise.resolve(true) : (picsP || loadPics());
+    ready.then(function (ok) {
+      if (!ok && !Object.keys(PIC).length && !confirm('โหลดรูปไม่สำเร็จ\nดาวน์โหลด Excel แบบไม่มีรูปไปก่อนไหม?')) throw 'cancel';
+      btn.textContent = 'กำลังสร้าง Excel…';
+      return loadExcelJS();
+    }).then(function () {
       var wb = new ExcelJS.Workbook(), ws = wb.addWorksheet('รายชื่อพร้อมรูป', { views: [{ state: 'frozen', ySplit: 1 }] });
       var cols = [['ลำดับ', 7], ['รูป', 11], ['ชื่อ-นามสกุล', 28], ['รหัสนักศึกษา', 17], ['เบอร์โทร', 13], ['คณะ', 14], ['สาขา', 16], ['รุ่น', 9],
         ['สถานะ', 14], ['การเดินทาง', 16], ['ผู้ติดตาม', 9]].concat(CPS.map(function (c) { return [c.name, 18]; }))
@@ -405,7 +416,7 @@
       a.href = URL.createObjectURL(new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
       a.download = 'รายชื่อพร้อมรูป_' + (EV || 'seminar69') + '_' + new Date().toISOString().slice(0, 10) + '.xlsx';
       document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
-    }).catch(function () { exportExcelPlain(); })
+    }).catch(function (e) { if (e !== 'cancel') exportExcelPlain(); })
       .then(function () { btn.disabled = false; btn.textContent = old; });
   }
   function exportExcel() { exportExcelPics(); }
