@@ -31,6 +31,8 @@
   .err{color:var(--err);font-weight:600;min-height:22px;margin-top:8px}
   .ok{text-align:center}.ok .ic{font-size:54px}.ok h2{color:var(--ok);margin:4px 0}
   .hide{display:none!important}
+  select{width:100%;font:inherit;font-size:16px;padding:11px 12px;border:1.5px solid var(--bd);border-radius:10px;background:#fff;outline:none}select:focus{border-color:var(--c2);box-shadow:0 0 0 3px var(--soft)}
+  .fld{margin-top:12px}
   .back{display:inline-block;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:99px;padding:3px 12px;font-size:13px;text-decoration:none;margin-bottom:10px}.back:hover{background:rgba(255,255,255,.28)}
   .note{background:var(--soft);color:#24456f;border-radius:10px;padding:10px 12px;font-size:13.5px}
 </style>
@@ -49,6 +51,7 @@
     <div class="hint">ใช้เบอร์หรือชื่อเดียวกับที่กรอกแบบสำรวจ เว้นวรรคหรือไม่ก็ได้</div>
     <button class="btn" id="findBtn" type="button">🔎 ค้นหาชื่อ</button>
     <div class="err" id="findErr" role="alert"></div>
+    <button class="btn w hide" id="addBtn" type="button" style="border-color:#e0a020;background:#fffaf0">➕ ไม่มีชื่อ? ลงชื่อเข้าทำเนียบ</button>
     <div class="note">รูปนี้ใช้แสดงในทำเนียบผู้เข้าร่วมเท่านั้น ไม่นับเป็นการลงทะเบียนเข้าร่วม</div>
   </div>
 
@@ -69,6 +72,25 @@
     <div class="err" id="sendErr" role="alert"></div>
   </div>
 
+  <div class="card hide" id="stepAdd">
+    <div class="who" style="margin-top:0"><b>➕ ลงชื่อเข้าทำเนียบ</b><span>สำหรับคนที่ไม่มีชื่อในระบบ</span></div>
+    <div class="fld"><label for="aName">ชื่อ-นามสกุล</label><input type="text" id="aName" maxlength="100" placeholder="นางสาวสมใจ ใจดี"></div>
+    <div class="fld"><label for="aPhone">เบอร์โทร</label><input type="text" id="aPhone" maxlength="12" inputmode="tel" placeholder="0812345678"></div>
+    <div class="fld"><label for="aFac">คณะ</label><select id="aFac"><option value="">— เลือกคณะ —</option></select></div>
+    <div class="fld"><label for="aMajor">สาขา</label><select id="aMajor"><option value="">— เลือกคณะก่อน —</option></select></div>
+    <div class="fld"><label for="aCohort">รุ่น</label><select id="aCohort"><option value="">— เลือกรุ่น —</option></select></div>
+    <img class="shot hide" id="shot2" alt="รูปที่จะส่ง">
+    <div class="row2" style="margin-top:14px">
+      <button class="btn" id="camBtn2" type="button">📷 ถ่ายเซลฟี่</button>
+      <button class="btn w" id="pickBtn2" type="button">🖼️ เลือกรูป</button>
+    </div>
+    <div class="hint" id="picInfo2" style="text-align:center"></div>
+    <label class="cons"><input type="checkbox" id="consent2"> <span>ยินยอมให้แสดงรูปและชื่อของฉันในทำเนียบผู้เข้าร่วมสัมมนา</span></label>
+    <button class="btn g" id="sendBtn2" type="button" disabled>👆 กดที่นี่เพื่อส่ง</button>
+    <button class="btn w" id="backBtn2" type="button">← ค้นหาใหม่</button>
+    <div class="err" id="addErr" role="alert"></div>
+  </div>
+
   <div class="card ok hide" id="stepOk">
     <div class="ic">✅</div>
     <h2>ส่งรูปเรียบร้อย</h2>
@@ -84,7 +106,7 @@
   var WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbyVBgO6JyiW8T-3afDmLqV143ANGXbub-l2ee2O4GOOsxB6S4ILwywefFyhEKzseyk/exec';
   var EV = ''; try { EV = new URLSearchParams(location.search).get('e') || ''; } catch (e) {}
   var $ = function (id) { return document.getElementById(id); };
-  var P = null, PIC = null, Q = '';
+  var P = null, PIC = null, Q = '', MODE = 'find', CFG = null;
   function show(id, on) { $(id).classList.toggle('hide', !on); }
   function api(p) {
     p.e = EV;
@@ -93,15 +115,16 @@
   }
   function find() {
     var q = $('q').value.trim(); $('findErr').textContent = '';
+    show('addBtn', false);
     if (q.length < 4) { $('findErr').textContent = 'กรุณาพิมพ์เบอร์โทร หรือ ชื่อ-นามสกุล'; return; }
     $('findBtn').disabled = true; $('findBtn').textContent = 'กำลังค้นหา…';
     api({ action: 'dirfind', q: q }).then(function (r) {
-      P = r.people[0]; Q = q; PIC = null;
+      P = r.people[0]; Q = q; PIC = null; MODE = 'find';
       $('pName').textContent = P.name; $('pInfo').textContent = [P.faculty, P.major, P.cohort ? 'รุ่น ' + P.cohort : ''].filter(Boolean).join(' · ');
       $('hasMsg').textContent = P.hasPic ? 'มีรูปในทำเนียบแล้ว ส่งรูปใหม่ได้ถ้าต้องการเปลี่ยน' : 'ยังไม่มีรูปในทำเนียบ';
       show('hasMsg', true); show('shot', false); $('picInfo').textContent = ''; $('consent').checked = false; $('sendErr').textContent = '';
       show('stepFind', false); show('stepPic', true); upd();
-    }).catch(function (e) { $('findErr').textContent = e.message; })
+    }).catch(function (e) { $('findErr').textContent = e.message; if (/ไม่พบ/.test(e.message)) show('addBtn', true); })
       .then(function () { $('findBtn').disabled = false; $('findBtn').textContent = '🔎 ค้นหาชื่อ'; });
   }
   function shrink(img, max, q, square) {
@@ -131,19 +154,45 @@
   }
   function onFile() {
     var f = this.files && this.files[0]; if (!f) return;
-    $('picInfo').textContent = 'กำลังย่อรูป…';
+    $('picInfo' + (MODE === 'add' ? '2' : '')).textContent = 'กำลังย่อรูป…';
     makePic(f).then(function (p) {
-      PIC = p; $('shot').src = p.full; show('shot', true); show('hasMsg', false);
-      $('picInfo').textContent = 'รูปพร้อมส่ง · ถ้าไม่ชอบ กดถ่ายหรือเลือกใหม่ได้'; upd();
-    }).catch(function (e) { $('picInfo').textContent = e.message; });
+      var k = MODE === 'add' ? '2' : '';
+      PIC = p; $('shot' + k).src = p.full; show('shot' + k, true); show('hasMsg', false);
+      $('picInfo' + k).textContent = 'รูปพร้อมส่ง · ถ้าไม่ชอบ กดถ่ายหรือเลือกใหม่ได้'; upd();
+    }).catch(function (e) { $('picInfo' + (MODE === 'add' ? '2' : '')).textContent = e.message; });
   }
-  function upd() { $('sendBtn').disabled = !(PIC && $('consent').checked); }
+  function upd() { $('sendBtn').disabled = !(PIC && $('consent').checked); $('sendBtn2').disabled = !(PIC && $('consent2').checked); }
+  // ---------- ลงชื่อเพิ่ม (ไม่มีชื่อในระบบ) ----------
+  function opts(sel, list, first) { sel.innerHTML = ''; [first].concat(list).forEach(function (v, i) { var o = document.createElement('option'); o.value = i ? v : ''; o.textContent = v; sel.appendChild(o); }); }
+  function openAdd() {
+    MODE = 'add'; PIC = null; var q = $('q').value.trim();
+    $('aName').value = /\d/.test(q) ? '' : q; $('aPhone').value = /\d/.test(q) ? q.replace(/[^\d]/g, '') : '';
+    show('shot2', false); $('picInfo2').textContent = ''; $('consent2').checked = false; $('addErr').textContent = ''; upd();
+    show('stepFind', false); show('stepAdd', true);
+    if (CFG) return;
+    $('aFac').innerHTML = '<option value="">กำลังโหลด…</option>';
+    api({ action: 'config' }).then(function (r) {
+      CFG = r.event || {}; opts($('aFac'), Object.keys(CFG.faculties || {}), '— เลือกคณะ —'); opts($('aCohort'), CFG.cohorts || [], '— เลือกรุ่น —');
+    }).catch(function (e) { $('addErr').textContent = e.message; opts($('aFac'), [], '— โหลดไม่สำเร็จ กด ค้นหาใหม่ แล้วลองอีกครั้ง —'); });
+  }
+  $('aFac').onchange = function () { var f = this.value; opts($('aMajor'), f ? (CFG.faculties[f] || []) : [], f ? '— เลือกสาขา —' : '— เลือกคณะก่อน —'); };
+  function sendAdd() {
+    var d = { action: 'diradd', name: $('aName').value.trim(), phone: $('aPhone').value.trim(), faculty: $('aFac').value, major: $('aMajor').value, cohort: $('aCohort').value, consent: $('consent2').checked, pic: PIC };
+    var err = !d.name || d.name.split(/\s+/).length < 2 ? 'กรุณาใส่ชื่อ-นามสกุลให้ครบ' : !/^0\d{8,9}$/.test(d.phone.replace(/\D/g, '')) ? 'เบอร์โทรไม่ถูกต้อง' : !d.faculty ? 'กรุณาเลือกคณะ' : !d.major ? 'กรุณาเลือกสาขา' : !d.cohort ? 'กรุณาเลือกรุ่น' : !PIC ? 'กรุณาถ่ายหรือเลือกรูปก่อน' : !d.consent ? 'กรุณาติ๊กยินยอมก่อนส่ง' : '';
+    if (err) { $('addErr').textContent = err; return; }
+    $('sendBtn2').disabled = true; $('sendBtn2').textContent = 'กำลังส่ง…'; $('addErr').textContent = '';
+    api(d).then(function (r) {
+      $('okName').textContent = r.name; $('okShot').src = PIC.full;
+      show('stepAdd', false); show('stepOk', true);
+    }).catch(function (e) { $('addErr').textContent = e.message; })
+      .then(function () { $('sendBtn2').textContent = '👆 กดที่นี่เพื่อส่ง'; upd(); });
+  }
   function send() {
     if (!PIC) { $('sendErr').textContent = 'กรุณาถ่ายหรือเลือกรูปก่อน'; return; }
     if (!$('consent').checked) { $('sendErr').textContent = 'กรุณาติ๊กยินยอมก่อนส่งรูป'; return; }
     $('sendBtn').disabled = true; $('sendBtn').textContent = 'กำลังส่ง…'; $('sendErr').textContent = '';
     api({ action: 'dirphoto', q: Q, row: P.row, consent: true, pic: PIC }).then(function (r) {
-      $('okName').textContent = r.name; $('okShot').src = PIC.thumb.length ? PIC.full : '';
+      $('okName').textContent = r.name; $('okShot').src = PIC.full;
       show('stepPic', false); show('stepOk', true);
     }).catch(function (e) { $('sendErr').textContent = e.message; })
       .then(function () { $('sendBtn').textContent = '👆 กดที่นี่เพื่อส่งรูป'; upd(); });
@@ -153,9 +202,12 @@
   $('camBtn').onclick = function () { $('fCam').value = ''; $('fCam').click(); };
   $('pickBtn').onclick = function () { $('fPick').value = ''; $('fPick').click(); };
   $('fCam').onchange = onFile; $('fPick').onchange = onFile;
-  $('consent').onchange = upd;
+  $('consent').onchange = upd; $('consent2').onchange = upd;
+  $('addBtn').onclick = openAdd; $('sendBtn2').onclick = sendAdd;
+  $('camBtn2').onclick = function () { $('fCam').value = ''; $('fCam').click(); };
+  $('pickBtn2').onclick = function () { $('fPick').value = ''; $('fPick').click(); };
   $('sendBtn').onclick = send;
-  $('backBtn').onclick = $('againBtn').onclick = function () { show('stepPic', false); show('stepOk', false); show('stepFind', true); $('q').value = ''; $('q').focus(); };
+  $('backBtn').onclick = $('backBtn2').onclick = $('againBtn').onclick = function () { MODE = 'find'; PIC = null; show('stepPic', false); show('stepAdd', false); show('stepOk', false); show('addBtn', false); $('findErr').textContent = ''; show('stepFind', true); $('q').value = ''; $('q').focus(); };
 </script>
 </body>
 </html>
