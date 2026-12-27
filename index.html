@@ -196,15 +196,20 @@
       <h1 id="hubTitle"></h1>
       <p id="hubDate"></p>
     </div>
-    <div class="card">
+    <div class="card" id="g_stu">
       <div class="sec-h">🎓 สำหรับนักศึกษา</div>
-      <div class="menu">
+      <div class="menu" id="g_form">
         <button class="mbtn" id="mForm" type="button"><span class="mi">📝</span><span><b>กรอกแบบสำรวจ</b><small id="mFormSub">ยืนยันเข้าร่วม / ไม่เข้าร่วม และแนบสลิป</small></span></button>
       </div>
-      <div class="sec-h" style="margin-top:16px">✅ ลงทะเบียนวันงาน <span style="font-weight:400">(สแกน QR จากอาจารย์ที่จุดลงทะเบียน · เปิดก่อนเวลา 30 นาที)</span></div>
-      <div class="menu" id="mCiList"></div>
-      <div class="sec-h" style="margin-top:16px">⭐ หลังจบงาน</div>
-      <div class="menu"><button class="mbtn off" id="mEv" type="button"><span class="mi">⭐</span><span><b id="mEvT">4. แบบประเมินความพึงพอใจ</b><small id="mEvSub"></small></span></button></div>
+      <div id="g_ci"><div class="sec-h" style="margin-top:16px">✅ ลงทะเบียนวันงาน <span style="font-weight:400">(สแกน QR จากอาจารย์ที่จุดลงทะเบียน · เปิดก่อนเวลา 30 นาที)</span></div>
+      <div class="menu" id="mCiList"></div></div>
+      <div id="g_ev"><div class="sec-h" style="margin-top:16px">⭐ หลังจบงาน</div>
+      <div class="menu"><button class="mbtn off" id="mEv" type="button"><span class="mi">⭐</span><span><b id="mEvT">4. แบบประเมินความพึงพอใจ</b><small id="mEvSub"></small></span></button></div></div>
+      <div id="g_dir"><div class="sec-h" style="margin-top:16px">🪪 ทำเนียบผู้เข้าร่วมสัมมนา</div>
+      <div class="menu">
+        <a class="mbtn" id="mDir" target="_blank" rel="noopener"><span class="mi">🪪</span><span><b>ดูทำเนียบผู้เข้าร่วม</b><small>รู้จักเพื่อนทุกคน · ค้นหาชื่อ · แยกตามคณะ</small></span></a>
+        <a class="mbtn" id="mPhoto" target="_blank" rel="noopener"><span class="mi">📸</span><span><b>ส่งรูปเข้าทำเนียบ</b><small>สำหรับคนที่ยังไม่มีรูป · ถ่ายเซลฟี่หรือเลือกรูปจากมือถือ</small></span></a>
+      </div></div>
     </div>
     <div class="card">
       <div class="sec-h">🔐 สำหรับเจ้าหน้าที่ (ต้องใช้รหัสผ่าน)</div>
@@ -792,6 +797,15 @@
     $('mReport').href = SITE + 'report.html' + (cfg.id ? '?e=' + encodeURIComponent(cfg.id) : '');
     $('mAdmin').href = SITE + 'admin.html';
     $('mQr').href = SITE + 'staff.html' + q + '#qr';
+    $('mDir').href = SITE + 'directory.html' + q;
+    $('mPhoto').href = SITE + 'photo.html' + q;
+    // ปุ่มในหน้าหลัก: admin ซ่อน/แสดงได้ (ไม่มีค่า = แสดง · ปุ่มหลังบ้านแสดงเสมอ)
+    var MN = cfg.menu || {}, on = function (k) { return MN[k] !== false; };
+    show('lineBar', on('line'));
+    show('g_form', on('form')); show('g_ci', on('checkin')); show('g_ev', on('eval'));
+    show('mDir', on('directory')); show('mPhoto', on('photo')); show('g_dir', on('directory') || on('photo'));
+    show('g_stu', on('form') || on('checkin') || on('eval') || on('directory') || on('photo'));
+    show('mQr', on('qr')); show('mStaff', on('staff')); show('mReport', on('report'));
   }
 
   // ---------- ลงทะเบียนวันงาน (QR เดียว ใช้ได้ทุกจุด) ----------

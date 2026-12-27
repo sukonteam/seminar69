@@ -189,6 +189,7 @@
           <button data-t="cp">6. จุดเช็คชื่อ</button>
           <button data-t="ev">7. แบบประเมิน</button>
           <button data-t="link">8. ลิงก์</button>
+          <button data-t="menu">9. ปุ่มหน้าหลัก</button>
         </div>
 
         <div data-p="info">
@@ -277,6 +278,23 @@
           <div class="hint" style="margin-top:10px">กิจกรรม <b>seminar69</b> ใช้ลิงก์เดิมได้ (ไม่ต้องมี ?e=)</div>
         </div>
 
+        <div data-p="menu" class="hide">
+          <div class="hint" style="margin-bottom:8px">ติ๊ก = แสดง · ไม่ติ๊ก = ซ่อน (มีผลหลังกดบันทึก)</div>
+          <h3>ด้านบน</h3>
+          <label class="tg"><input type="checkbox" id="mn_line"><span>แถบเข้ากลุ่มไลน์<small>แถบสีเขียวด้านบนสุด</small></span></label>
+          <h3>🎓 สำหรับนักศึกษา</h3>
+          <label class="tg"><input type="checkbox" id="mn_form"><span>กรอกแบบสำรวจ<small>ยืนยันเข้าร่วม / ไม่เข้าร่วม และแนบสลิป</small></span></label>
+          <label class="tg"><input type="checkbox" id="mn_checkin"><span>ลงทะเบียนวันงาน<small>ปุ่มขึ้นรถตู้ / เอกสาร / เข้าห้อง</small></span></label>
+          <label class="tg"><input type="checkbox" id="mn_eval"><span>แบบประเมินความพึงพอใจ</span></label>
+          <label class="tg"><input type="checkbox" id="mn_directory"><span>ดูทำเนียบผู้เข้าร่วม</span></label>
+          <label class="tg"><input type="checkbox" id="mn_photo"><span>ส่งรูปเข้าทำเนียบ</span></label>
+          <h3>🔐 สำหรับเจ้าหน้าที่</h3>
+          <label class="tg"><input type="checkbox" id="mn_qr"><span>แสดง QR ให้นักศึกษาสแกน</span></label>
+          <label class="tg"><input type="checkbox" id="mn_staff"><span>เช็คชื่อวันงาน</span></label>
+          <label class="tg"><input type="checkbox" id="mn_report"><span>รายงานสรุป</span></label>
+          <label class="tg"><input type="checkbox" checked disabled><span>หลังบ้าน<small>แสดงเสมอ (กันล็อกตัวเองออก)</small></span></label>
+        </div>
+
         <div class="actions">
           <button class="b2" id="copyBtn">⧉ คัดลอกเป็นกิจกรรมใหม่</button>
           <button class="b2" id="previewBtn">👁 ดูฟอร์ม</button>
@@ -288,6 +306,7 @@
 </div>
 
 <script>
+  var MENU_KEYS = ['line', 'form', 'checkin', 'eval', 'directory', 'photo', 'qr', 'staff', 'report'];   // ปุ่มในหน้าหลัก
   var WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbyVBgO6JyiW8T-3afDmLqV143ANGXbub-l2ee2O4GOOsxB6S4ILwywefFyhEKzseyk/exec';
   var SITE = 'https://sukonteam.github.io/seminar69/';
   var DEFAULT_ID = 'seminar69';
@@ -494,6 +513,7 @@
     $('f_fac').value = Object.keys(ev.faculties || {}).map(function (k) { return k + ': ' + ev.faculties[k].join(', '); }).join('\n');
     $('f_cohorts').value = (ev.cohorts || []).join(', ');
     ['travel', 'followers', 'shirt', 'payment', 'payDate', 'slip'].forEach(function (k) { $('s_' + k).checked = !!S[k]; });
+    var MN = ev.menu || {}; MENU_KEYS.forEach(function (k) { $('mn_' + k).checked = MN[k] !== false; });   // ปุ่มหน้าหลัก: ไม่มีค่า = แสดง
     $('f_travelNote').value = (ev.travel && ev.travel.note) || '';
     $('travelRows').innerHTML = ''; ((ev.travel && ev.travel.options) || []).forEach(travelRow);
     $('f_shirtNote').value = (ev.shirt && ev.shirt.note) || '';
@@ -525,6 +545,7 @@
       banks: rows('bankRows'), faculties: fac, cohorts: split($('f_cohorts').value),
       sections: { travel: $('s_travel').checked, followers: $('s_followers').checked, shirt: $('s_shirt').checked,
                   payment: $('s_payment').checked, payDate: $('s_payDate').checked, slip: $('s_slip').checked },
+      menu: MENU_KEYS.reduce(function (o, k) { o[k] = $('mn_' + k).checked; return o; }, {}),
       travel: { note: $('f_travelNote').value, options: rows('travelRows') },
       shirt: { note: $('f_shirtNote').value, sizes: split($('f_sizes').value) },
       checkpoints: rows('cpRows'),
