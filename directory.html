@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<title>ทำเนียบผู้เข้าร่วมสัมมนาวิชาการ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{--c:#1a56a0;--c2:#2f7bd8;--navy:#14325C;--gold:#F2B84B;--soft:#eaf2fd;--bg:#f3f6fb;--bd:#dbe3ee;--tx:#1d2733;--mut:#66758a;--ok:#0f7b4b;--err:#c0392b}
+  *{box-sizing:border-box}html,body{margin:0}
+  body{background:var(--bg);font-family:'Sarabun','Noto Sans Thai',system-ui,sans-serif;color:var(--tx);line-height:1.5}
+  .wrap{max-width:1180px;margin:0 auto;padding:16px}
+  .hero{background:var(--navy);color:#fff;border-radius:16px;padding:24px;margin-bottom:14px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+  .hero h1{margin:0;font-size:24px}.hero p{margin:2px 0 0;color:#cfdcf0;font-size:14.5px}
+  .stat{display:flex;gap:10px}.stat div{background:#1d4377;border-radius:12px;padding:8px 14px;text-align:center}.stat b{display:block;font-size:22px;color:var(--gold)}.stat span{font-size:12.5px;color:#cfdcf0}
+  .bar{background:#fff;border:1px solid var(--bd);border-radius:14px;padding:12px;margin-bottom:14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;position:sticky;top:8px;z-index:5}
+  .bar input[type=search]{flex:1 1 220px;font:inherit;font-size:16px;padding:10px 12px;border:1.5px solid var(--bd);border-radius:10px;outline:none}
+  .bar input[type=search]:focus{border-color:var(--c2);box-shadow:0 0 0 3px var(--soft)}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;flex-basis:100%}
+  .chip{font:inherit;font-size:14px;font-weight:600;border:1.5px solid var(--bd);background:#fff;color:var(--tx);border-radius:99px;padding:6px 14px;cursor:pointer;min-height:38px}
+  .chip.on{background:var(--c);border-color:var(--c);color:#fff}
+  .tg{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--mut)}.tg input{width:18px;height:18px}
+  .b{font:inherit;font-weight:700;font-size:14.5px;border-radius:10px;padding:9px 14px;cursor:pointer;border:1.5px solid var(--bd);background:#fff;color:var(--tx);text-decoration:none;display:inline-flex;align-items:center;gap:6px;min-height:42px}
+  .b.p{background:linear-gradient(135deg,var(--c),var(--c2));color:#fff;border:0}
+  .fac{margin:18px 0 10px;display:flex;align-items:center;gap:10px}
+  .fac h2{margin:0;font-size:18px;background:var(--gold);color:#3a2600;border-radius:10px;padding:4px 14px}.fac span{color:var(--mut);font-size:14px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+  .cd{background:#fff;border:1px solid var(--bd);border-radius:14px;padding:8px;text-align:center;cursor:pointer;transition:transform .12s,box-shadow .12s;font:inherit;color:inherit}
+  .cd:hover,.cd:focus-visible{transform:translateY(-2px);box-shadow:0 6px 18px rgba(20,40,80,.12);outline:none}
+  .ph{width:100%;aspect-ratio:1;border-radius:10px;object-fit:cover;display:block;background:#eef2f7}
+  .ph.no{display:flex;align-items:center;justify-content:center;flex-direction:column;color:#8a97a8;font-size:13px}
+  .ph.no i{font-style:normal;font-size:30px;font-weight:700;color:#b4bfcd}
+  .nm{font-weight:700;font-size:14.5px;margin-top:6px;line-height:1.3;word-break:break-word}
+  .mj{color:var(--mut);font-size:12.5px;line-height:1.3}
+  .empty{text-align:center;color:var(--mut);padding:40px}
+  .login{max-width:360px;margin:12vh auto;background:#fff;border:1px solid var(--bd);border-radius:16px;padding:24px;text-align:center}
+  .login input{width:100%;font:inherit;font-size:18px;padding:12px;border:1.5px solid var(--bd);border-radius:10px;text-align:center;margin:10px 0}
+  .err{color:var(--err);font-weight:600;min-height:22px}
+  .zoom{position:fixed;inset:0;z-index:99;background:rgba(10,20,35,.85);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:20px;text-align:center;color:#fff}
+  .zoom img{max-width:min(92vw,440px);max-height:68vh;border-radius:16px;background:#222}
+  .zoom b{font-size:19px}.zoom span{color:#cfdcf0}
+  .zoom button{font:inherit;font-weight:700;background:#fff;border:0;border-radius:99px;padding:8px 22px;cursor:pointer;margin-top:6px}
+  .hide{display:none!important}
+  .prog{font-size:14px;color:var(--mut)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="login" id="gate">
+    <div style="font-size:42px">🪪</div>
+    <h2 style="margin:6px 0 0">ทำเนียบผู้เข้าร่วมสัมมนา</h2>
+    <div style="color:var(--mut);font-size:14px;margin:8px 0" id="goBtn">กำลังโหลดรายชื่อ…</div>
+    <div class="err" id="gateErr" role="alert"></div>
+    <button class="b p hide" style="width:100%;justify-content:center" id="retryBtn" type="button">ลองใหม่</button>
+  </div>
+
+  <div id="app" class="hide">
+    <div class="hero">
+      <div><h1>🪪 ทำเนียบผู้เข้าร่วมสัมมนาวิชาการ</h1><p id="sub">มหาวิทยาลัยปทุมธานี · 19–20 ธันวาคม 2569</p></div>
+      <div class="stat"><div><b id="sAll">0</b><span>ผู้เข้าร่วม</span></div><div><b id="sPic">0</b><span>มีรูปแล้ว</span></div></div>
+    </div>
+    <div class="bar">
+      <input type="search" id="q" placeholder="🔎 ค้นหาชื่อ / สาขา / รุ่น" aria-label="ค้นหา">
+      <label class="tg"><input type="checkbox" id="onlyCame"> เฉพาะคนที่มางาน</label>
+      <a class="b" id="sendLink" href="photo.html">📸 ยังไม่มีรูป? ส่งรูป</a>
+      <button class="b p" id="imgBtn" type="button">🖼️ สร้างภาพสำหรับไลน์</button>
+      <span class="prog" id="prog"></span>
+      <div class="chips" id="chips"></div>
+    </div>
+    <div id="list"></div>
+  </div>
+</div>
+
+<script>
+  // URL ของ Web App (ต้องตรงกับใน index.html)
+  var WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbyVBgO6JyiW8T-3afDmLqV143ANGXbub-l2ee2O4GOOsxB6S4ILwywefFyhEKzseyk/exec';
+  var EV = ''; try { EV = new URLSearchParams(location.search).get('e') || ''; } catch (e) {}
+  var $ = function (id) { return document.getElementById(id); };
+  var D = null, FAC = '', VIEW = [];
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function ss(k, v) { try { if (v === undefined) return sessionStorage.getItem(k); if (v === null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, v); } catch (e) { return null; } }
+  function okPic(p) { return /^data:image\/jpeg;base64,/.test(p || ''); }
+  function short(n) { return String(n || '').replace(/^(นางสาว|นาง|นาย)\s*/, ''); }
+  if (EV) $('sendLink').href = 'photo.html?e=' + encodeURIComponent(EV);
+
+  function load() {
+    $('goBtn').textContent = 'กำลังโหลดรายชื่อ…'; $('gateErr').textContent = ''; $('retryBtn').classList.add('hide');
+    fetch(WEB_APP_URL, { method: 'POST', body: JSON.stringify({ action: 'directory', e: EV }) })
+      .then(function (r) { return r.json(); }, function () { throw new Error('เชื่อมต่อไม่ได้ กรุณาลองใหม่'); })
+      .then(function (r) {
+        if (!r || !r.ok) throw new Error((r && r.error) || 'โหลดไม่สำเร็จ');
+        D = r;
+        D.people.sort(function (a, b) { return (a.faculty || '').localeCompare(b.faculty || '', 'th') || (a.major || '').localeCompare(b.major || '', 'th') || short(a.name).localeCompare(short(b.name), 'th'); });
+        if (r.event && r.event.dateText) $('sub').textContent = (r.event.org || 'มหาวิทยาลัยปทุมธานี') + ' · ' + r.event.dateText;
+        $('gate').classList.add('hide'); $('app').classList.remove('hide'); chips(); render();
+      }).catch(function (e) { $('goBtn').textContent = ''; $('gateErr').textContent = e.message; $('retryBtn').classList.remove('hide'); });
+  }
+  function chips() {
+    var facs = D.people.map(function (p) { return p.faculty; }).filter(function (v, i, a) { return v && a.indexOf(v) === i; });
+    $('chips').innerHTML = ['', ].concat(facs).map(function (f) {
+      var n = D.people.filter(function (p) { return !f || p.faculty === f; }).length;
+      return '<button type="button" class="chip' + (f === FAC ? ' on' : '') + '" data-f="' + esc(f) + '">' + (f ? esc(f) : 'ทุกคณะ') + ' (' + n + ')</button>';
+    }).join('');
+  }
+  function render() {
+    var q = $('q').value.trim().toLowerCase().replace(/\s+/g, ''), only = $('onlyCame').checked;
+    VIEW = D.people.filter(function (p) {
+      if (FAC && p.faculty !== FAC) return false;
+      if (only && !p.came) return false;
+      if (q && (p.name + p.major + p.cohort + p.faculty).toLowerCase().replace(/\s+/g, '').indexOf(q) < 0) return false;
+      return true;
+    });
+    $('sAll').textContent = VIEW.length; $('sPic').textContent = VIEW.filter(function (p) { return okPic(p.pic); }).length;
+    if (!VIEW.length) { $('list').innerHTML = '<div class="empty">ไม่พบรายชื่อ</div>'; return; }
+    var html = '', cur = null;
+    VIEW.forEach(function (p, i) {
+      if (p.faculty !== cur) {
+        if (cur !== null) html += '</div>';
+        cur = p.faculty;
+        html += '<div class="fac"><h2>คณะ' + esc(String(cur || '-').replace(/^คณะ/, '')) + '</h2><span>' + VIEW.filter(function (x) { return x.faculty === cur; }).length + ' คน</span></div><div class="grid">';
+      }
+      html += '<button type="button" class="cd" data-i="' + i + '">' +
+        (okPic(p.pic) ? '<img class="ph" loading="lazy" src="' + p.pic + '" alt="' + esc(p.name) + '">' : '<div class="ph no"><i>' + esc(short(p.name).charAt(0)) + '</i>รอรูป</div>') +
+        '<div class="nm">' + esc(short(p.name)) + '</div><div class="mj">' + esc(p.major || '') + (p.cohort ? ' · ' + esc(p.cohort) : '') + '</div></button>';
+    });
+    $('list').innerHTML = html + '</div>';
+  }
+  function zoom(p) {
+    var z = document.createElement('div'); z.className = 'zoom';
+    z.innerHTML = (okPic(p.pic) ? '<img src="' + p.pic + '" alt="' + esc(p.name) + '">' : '<div style="font-size:70px">🙂</div><span>ยังไม่มีรูป</span>') +
+      '<b>' + esc(p.name) + '</b><span>คณะ' + esc(String(p.faculty || '').replace(/^คณะ/, '')) + ' · ' + esc(p.major || '') + (p.cohort ? ' · รุ่น ' + esc(p.cohort) : '') + '</span><button type="button">ปิด</button>';
+    z.onclick = function (e) { if (e.target === z || e.target.tagName === 'BUTTON') z.remove(); };
+    document.body.appendChild(z);
+  }
+
+  // ---------- สร้างภาพ 1080×1350 สำหรับโพสต์ไลน์ (หน้าละ 12 คน แยกตามคณะ) ----------
+  function loadImg(src) { return new Promise(function (res) { if (!okPic(src)) return res(null); var im = new Image(); im.onload = function () { res(im); }; im.onerror = function () { res(null); }; im.src = src; }); }
+  function fitText(g, t, max, size, weight) { var s = size; do { g.font = weight + ' ' + s + 'px Sarabun, sans-serif'; if (g.measureText(t).width <= max) break; s -= 1; } while (s > 12); return t; }
+  function rr(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+  function drawPage(list, fac, page, pages) {
+    var W = 1080, H = 1350, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    var g = cv.getContext('2d'); g.fillStyle = '#14325C'; g.fillRect(0, 0, W, H);
+    g.textAlign = 'center'; g.fillStyle = '#fff';
+    fitText(g, 'ทำเนียบผู้เข้าร่วมสัมมนาวิชาการ', 960, 50, '700'); g.fillText('ทำเนียบผู้เข้าร่วมสัมมนาวิชาการ', W / 2, 90);
+    g.font = '400 26px Sarabun, sans-serif'; g.fillStyle = '#cfdcf0'; g.fillText($('sub').textContent, W / 2, 134);
+    var ft = 'คณะ' + String(fac || '-').replace(/^คณะ/, '') + (pages > 1 ? '  ·  หน้า ' + page + '/' + pages : '');
+    g.font = '700 30px Sarabun, sans-serif'; var tw = g.measureText(ft).width + 48;
+    g.fillStyle = '#F2B84B'; rr(g, (W - tw) / 2, 160, tw, 52, 14); g.fill(); g.fillStyle = '#3a2600'; g.fillText(ft, W / 2, 197);
+    var cols = 4, cw = 228, gap = 20, x0 = (W - (cols * cw + (cols - 1) * gap)) / 2, y0 = 246, ch = 330;
+    return Promise.all(list.map(function (p) { return loadImg(p.pic); })).then(function (ims) {
+      list.forEach(function (p, i) {
+        var x = x0 + (i % cols) * (cw + gap), y = y0 + Math.floor(i / cols) * (ch + gap);
+        g.fillStyle = '#fff'; rr(g, x, y, cw, ch, 16); g.fill();
+        var px = x + 10, py = y + 10, ps = cw - 20;
+        g.save(); rr(g, px, py, ps, ps, 12); g.clip();
+        if (ims[i]) { var im = ims[i], s = Math.min(im.width, im.height); g.drawImage(im, (im.width - s) / 2, (im.height - s) / 2, s, s, px, py, ps, ps); }
+        else { g.fillStyle = '#eef2f7'; g.fillRect(px, py, ps, ps); g.fillStyle = '#b4bfcd'; g.font = '700 80px Sarabun, sans-serif'; g.fillText(short(p.name).charAt(0), px + ps / 2, py + ps / 2 + 20); g.font = '400 22px Sarabun, sans-serif'; g.fillText('รอรูป', px + ps / 2, py + ps - 24); }
+        g.restore();
+        var nm = short(p.name).split(/\s+/), fn = nm.shift() || '', ln = nm.join(' ');
+        g.fillStyle = '#1d2733'; fitText(g, fn, cw - 16, 25, '700'); g.fillText(fn, x + cw / 2, y + ps + 44);
+        g.fillStyle = '#33415a'; fitText(g, ln, cw - 16, 21, '500'); g.fillText(ln, x + cw / 2, y + ps + 72);
+        g.fillStyle = '#66758a'; var mj = (p.major || '') + (p.cohort ? ' · ' + p.cohort : ''); fitText(g, mj, cw - 16, 18, '400'); g.fillText(mj, x + cw / 2, y + ps + 100);
+      });
+      g.font = '400 20px Sarabun, sans-serif'; g.fillStyle = '#9fb4d3'; g.fillText('ยังไม่มีรูป? ส่งรูปเข้าทำเนียบได้ที่ลิงก์ในกลุ่มไลน์', W / 2, H - 36);
+      return cv;
+    });
+  }
+  function makeImages() {
+    var btn = $('imgBtn'); btn.disabled = true;
+    var groups = {}, order = [];
+    VIEW.forEach(function (p) { if (!groups[p.faculty]) { groups[p.faculty] = []; order.push(p.faculty); } groups[p.faculty].push(p); });
+    var jobs = [];
+    order.forEach(function (f) { var a = groups[f], pages = Math.ceil(a.length / 12); for (var i = 0; i < pages; i++) jobs.push([a.slice(i * 12, i * 12 + 12), f, i + 1, pages]); });
+    var n = 0;
+    (document.fonts && document.fonts.load ? Promise.all([document.fonts.load('700 30px Sarabun'), document.fonts.load('400 20px Sarabun')]) : Promise.resolve()).then(function next() {
+      if (n >= jobs.length) { $('prog').textContent = '✅ สร้างภาพแล้ว ' + jobs.length + ' ภาพ (ดูในโฟลเดอร์ดาวน์โหลด)'; btn.disabled = false; return; }
+      var j = jobs[n]; $('prog').textContent = 'กำลังสร้างภาพ ' + (n + 1) + '/' + jobs.length + '…';
+      return drawPage(j[0], j[1], j[2], j[3]).then(function (cv) {
+        return new Promise(function (res) {
+          cv.toBlob(function (b) {
+            var a = document.createElement('a'); a.href = URL.createObjectURL(b);
+            a.download = 'ptu_directory_' + String(n + 1).padStart(2, '0') + '.png';   // ชื่อไฟล์ภาษาอังกฤษ (บางเบราว์เซอร์ตัดชื่อภาษาไทยเป็น download)
+            document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); res(); }, 600);
+          }, 'image/png');
+        });
+      }).then(function () { n++; return next(); });
+    }).catch(function () { $('prog').textContent = '⚠️ สร้างภาพไม่สำเร็จ ลองใหม่อีกครั้ง'; btn.disabled = false; });
+  }
+
+  $('retryBtn').addEventListener('click', load);
+  $('chips').addEventListener('click', function (e) { var b = e.target.closest('.chip'); if (!b) return; FAC = b.getAttribute('data-f'); chips(); render(); });
+  $('list').addEventListener('click', function (e) { var b = e.target.closest('.cd'); if (b) zoom(VIEW[+b.getAttribute('data-i')]); });
+  $('q').addEventListener('input', render);
+  $('onlyCame').addEventListener('change', render);
+  $('imgBtn').addEventListener('click', makeImages);
+  load();
+</script>
+</body>
+</html>
